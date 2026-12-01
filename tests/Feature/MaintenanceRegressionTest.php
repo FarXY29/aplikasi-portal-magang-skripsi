@@ -108,8 +108,13 @@ class MaintenanceRegressionTest extends TestCase
 
     public function test_waiting_promotion_recalculates_dates(): void
     {
-        $finished = $this->makeApplication('diterima', '2026-10-01', '2026-11-30');
-        $waiting = $this->makeApplication('menunggu', '2026-10-05', '2026-10-19');
+        $finishStart = now()->subDays(30)->toDateString();
+        $finishEnd = now()->addDays(10)->toDateString();
+        $expectedStart = now()->addDays(11)->toDateString();
+        $expectedEnd = now()->addDays(25)->toDateString();
+
+        $finished = $this->makeApplication('diterima', $finishStart, $finishEnd);
+        $waiting = $this->makeApplication('menunggu', now()->toDateString(), now()->addDays(14)->toDateString());
 
         $this->service->promoteNextWaitingCandidate($finished);
 
@@ -117,14 +122,19 @@ class MaintenanceRegressionTest extends TestCase
 
         $this->assertSame('diterima', $waiting->status_value);
         // Durasi dipertahankan (14 hari), mulai sehari setelah peserta sebelumnya selesai.
-        $this->assertSame('2026-12-01', $waiting->tanggal_mulai);
-        $this->assertSame('2026-12-15', $waiting->tanggal_selesai);
+        $this->assertSame($expectedStart, $waiting->tanggal_mulai);
+        $this->assertSame($expectedEnd, $waiting->tanggal_selesai);
     }
 
     public function test_failed_promotion_leaves_candidate_untouched(): void
     {
-        $finished = $this->makeApplication('diterima', '2026-10-01', '2026-11-30');
-        $waiting = $this->makeApplication('menunggu', '2026-10-05', '2026-10-19');
+        $finishStart = now()->subDays(30)->toDateString();
+        $finishEnd = now()->addDays(10)->toDateString();
+        $waitingStart = now()->addDays(2)->toDateString();
+        $waitingEnd = now()->addDays(16)->toDateString();
+
+        $finished = $this->makeApplication('diterima', $finishStart, $finishEnd);
+        $waiting = $this->makeApplication('menunggu', $waitingStart, $waitingEnd);
 
         // Tutup posisi lewat DB langsung agar $finished tetap berstatus diterima,
         // sementara promosi kandidat berikutnya ditolak handler.
@@ -140,8 +150,8 @@ class MaintenanceRegressionTest extends TestCase
         $waiting->refresh();
 
         $this->assertSame('menunggu', $waiting->status_value);
-        $this->assertSame('2026-10-05', $waiting->tanggal_mulai);
-        $this->assertSame('2026-10-19', $waiting->tanggal_selesai);
+        $this->assertSame($waitingStart, $waiting->tanggal_mulai);
+        $this->assertSame($waitingEnd, $waiting->tanggal_selesai);
     }
 
     // --- Step 3: invalidasi cache pencocokan jurusan ---

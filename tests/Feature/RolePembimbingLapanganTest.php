@@ -26,7 +26,7 @@ class RolePembimbingLapanganTest extends TestCase
 
     public function test_pembimbing_lapangan_can_upload_signature_in_profile()
     {
-        Storage::fake('public');
+        Storage::fake('private');
 
         $user = User::factory()->create(['role' => 'pembimbing_lapangan']);
 
@@ -43,7 +43,7 @@ class RolePembimbingLapanganTest extends TestCase
 
         $user->refresh();
         $this->assertNotNull($user->signature);
-        Storage::disk('public')->assertExists($user->signature);
+        Storage::disk('private')->assertExists($user->signature);
     }
 
     public function test_pembimbing_lapangan_signature_is_preserved_when_updating_profile_without_new_file()
@@ -69,8 +69,8 @@ class RolePembimbingLapanganTest extends TestCase
 
     public function test_pembimbing_lapangan_profile_edit_page_renders_signature_section()
     {
-        Storage::fake('public');
-        Storage::disk('public')->put('signatures/existing_signature.png', 'dummy_content');
+        Storage::fake('private');
+        Storage::disk('private')->put('signatures/existing_signature.png', 'dummy_content');
 
         $user = User::factory()->create([
             'role' => 'pembimbing_lapangan',
@@ -80,7 +80,7 @@ class RolePembimbingLapanganTest extends TestCase
         $response = $this->actingAs($user)->get(route('profile.edit'));
         $response->assertStatus(200);
         $response->assertSee('Tanda Tangan &amp; Paraf Digital', false);
-        $response->assertSee('signatures/existing_signature.png', false);
+        $response->assertSee(route('storage.access', ['type' => 'signature', 'filename' => 'existing_signature.png']), false);
     }
 
     public function test_peserta_logbook_rekap_pdf_renders_with_paraf_and_signature()

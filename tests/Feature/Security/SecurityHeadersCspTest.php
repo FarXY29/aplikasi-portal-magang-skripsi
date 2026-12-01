@@ -12,7 +12,7 @@ class SecurityHeadersCspTest extends TestCase
 
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
-        $response->assertHeader('X-XSS-Protection', '1; mode=block');
+        $response->assertHeaderMissing('X-XSS-Protection');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self)');
         $this->assertTrue($response->headers->has('Content-Security-Policy'));
@@ -26,11 +26,11 @@ class SecurityHeadersCspTest extends TestCase
         // Allowed sources
         $this->assertStringContainsString("default-src 'self'", $csp);
         $this->assertStringContainsString("worker-src 'self' blob:", $csp);
-        $this->assertStringContainsString('https://cdn.ckeditor.com', $csp);
         $this->assertStringContainsString('https://fonts.googleapis.com', $csp);
         $this->assertStringContainsString('https://fonts.gstatic.com', $csp);
 
         // Disallowed / de-CDN removed sources
+        $this->assertStringNotContainsString('cdn.ckeditor.com', $csp);
         $this->assertStringNotContainsString('cdnjs.cloudflare.com', $csp);
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $csp);
         $this->assertStringNotContainsString('unpkg.com', $csp);

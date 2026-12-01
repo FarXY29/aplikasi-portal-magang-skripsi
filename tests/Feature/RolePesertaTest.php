@@ -532,6 +532,7 @@ class RolePesertaTest extends TestCase
             'saran_peserta' => 'Terima kasih atas bimbingannya.',
             'tanggal_mulai' => now()->subMonths(3)->toDateString(),
             'tanggal_selesai' => now()->toDateString(),
+            'nilai_rata_rata' => 88,
             'nomor_sertifikat' => '001/SERTIF/2026',
             'token_verifikasi' => 'TOKEN-TEST-12345',
             'sertifikat_diterbitkan' => true,
