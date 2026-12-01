@@ -107,7 +107,7 @@
                                 </label>
                                 
                                 <div class="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl bg-gray-50 dark:bg-gray-900 h-40 flex items-center justify-center mb-3 relative overflow-hidden group">
-                                    <img id="preview-ttd" src="{{ $instansi->ttd_kepala ? asset('storage/' . $instansi->ttd_kepala) : '' }}" class="h-28 object-contain z-10 {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
+                                    <img id="preview-ttd" src="{{ $instansi->ttd_kepala ? route('storage.access', ['type' => 'signature', 'filename' => basename($instansi->ttd_kepala)]) : '' }}" class="h-28 object-contain z-10 {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
                                     
                                     <div id="no-ttd-text" class="text-center text-gray-400 dark:text-gray-500 {{ $instansi->ttd_kepala ? 'hidden' : '' }}">
                                         <i class="fas fa-image text-3xl mb-1.5"></i>
@@ -148,7 +148,7 @@
                         <p class="font-bold text-sm text-gray-800 dark:text-gray-100 mb-2">{{ $instansi->jabatan_pejabat ?? 'Nama Jabatan' }}</p>
                         
                         <div class="h-28 flex items-center justify-center my-2 relative">
-                            <img id="doc-preview-ttd" src="{{ $instansi->ttd_kepala ? asset('storage/' . $instansi->ttd_kepala) : '' }}" class="h-24 object-contain {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
+                            <img id="doc-preview-ttd" src="{{ $instansi->ttd_kepala ? route('storage.access', ['type' => 'signature', 'filename' => basename($instansi->ttd_kepala)]) : '' }}" class="h-24 object-contain {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
                             <div id="doc-no-ttd" class="w-full h-full border-2 border-dashed border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 flex items-center justify-center text-xs text-gray-400 dark:text-gray-500 italic rounded-xl {{ $instansi->ttd_kepala ? 'hidden' : '' }}">
                                 Area Tanda Tangan
                             </div>

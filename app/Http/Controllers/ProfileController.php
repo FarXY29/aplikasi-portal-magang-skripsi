@@ -73,13 +73,17 @@ class ProfileController extends Controller
             }
         }
 
-        // Handle Upload Signature
+        // Handle Upload Signature (simpan pada disk private agar tidak dapat diakses publik)
         if ($request->hasFile('signature')) {
-            if ($user->signature && Storage::disk('public')->exists($user->signature)) {
-                Storage::disk('public')->delete($user->signature);
+            if ($user->signature) {
+                if (Storage::disk('private')->exists($user->signature)) {
+                    Storage::disk('private')->delete($user->signature);
+                } elseif (Storage::disk('public')->exists($user->signature)) {
+                    Storage::disk('public')->delete($user->signature);
+                }
             }
 
-            $path = $request->file('signature')->store('signatures', 'public');
+            $path = $request->file('signature')->store('signatures', 'private');
             $user->signature = $path;
         }
 

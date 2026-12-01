@@ -36,7 +36,7 @@
                 <div class="w-12 h-1.5 bg-slate-300 dark:bg-gray-600 rounded-full mx-auto mt-3 mb-1 sm:hidden"></div>
 
                 <!-- Header Pop Up -->
-                <div class="px-5 sm:px-8 py-3.5 sm:py-5 border-b border-slate-100 dark:border-gray-700/80 bg-gray-50/80 dark:bg-gray-900/80 backdrop-blur-md shrink-0 flex justify-between items-center">
+                <div class="px-5 sm:px-8 py-3.5 sm:py-5 border-b border-slate-100 dark:border-gray-700/80 bg-gray-50 dark:bg-gray-900 shrink-0 flex justify-between items-center">
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center border border-teal-500/20 shadow-xs shrink-0">
                             <i class="fas fa-briefcase text-xs sm:text-sm"></i>
@@ -53,14 +53,14 @@
                         <!-- Copy / Web Share API Button -->
                         <button @click="shareJob()"
                                 type="button"
-                                class="h-9 px-3 flex items-center gap-1.5 text-xs font-bold rounded-xl transition duration-200 border shadow-2xs"
+                                class="min-h-[44px] px-3.5 flex items-center gap-1.5 text-xs font-bold rounded-xl transition duration-200 border shadow-2xs"
                                 :class="copied ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' : 'bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-gray-700 border-slate-200 dark:border-gray-700'"
                                 title="Bagikan atau salin tautan lowongan">
                             <i :class="copied ? 'fas fa-check text-emerald-500' : 'fas fa-share-nodes text-teal-600 dark:text-teal-400'"></i>
                             <span x-text="copied ? 'Tersalin!' : 'Bagikan'" class="hidden sm:inline">Bagikan</span>
                         </button>
 
-                        <button @click="closeJobModal()" type="button" class="w-9 h-9 flex items-center justify-center text-slate-400 dark:text-gray-500 hover:text-slate-700 dark:hover:text-gray-200 bg-white dark:bg-gray-800 hover:bg-slate-100 dark:hover:bg-gray-700 border border-slate-200 dark:border-gray-700 rounded-xl transition duration-200 shadow-xs" title="Tutup">
+                        <button @click="closeJobModal()" type="button" class="w-11 h-11 flex items-center justify-center text-slate-600 dark:text-gray-500 hover:text-slate-700 dark:hover:text-gray-200 bg-white dark:bg-gray-800 hover:bg-slate-100 dark:hover:bg-gray-700 border border-slate-200 dark:border-gray-700 rounded-xl transition duration-200 shadow-xs" title="Tutup">
                             <i class="fas fa-times text-sm"></i>
                         </button>
                     </div>
@@ -84,7 +84,7 @@
                                     <span x-text="selectedJob.instansi_nama"></span>
                                 </p>
                                 <template x-if="selectedJob.instansi_alamat">
-                                    <p class="text-xs text-slate-500 dark:text-gray-400 flex items-start gap-2 pt-1 leading-relaxed font-medium">
+                                    <p class="text-xs text-slate-600 dark:text-gray-300 flex items-start gap-2 pt-1 leading-relaxed font-medium">
                                         <i class="fas fa-map-marker-alt text-rose-500 shrink-0 mt-0.5"></i>
                                         <span x-text="selectedJob.instansi_alamat"></span>
                                     </p>
@@ -96,7 +96,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <!-- Status Card -->
                             <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-3.5 flex flex-col justify-between shadow-2xs">
-                                <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Status</span>
+                                <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Status</span>
                                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800/60 w-fit">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
                                     <span x-text="selectedJob.status" class="uppercase"></span>
@@ -105,7 +105,7 @@
 
                             <!-- Kuota Card -->
                             <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-3.5 flex flex-col justify-between shadow-2xs">
-                                <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Kapasitas Kursi</span>
+                                <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Kapasitas Kursi</span>
                                 <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-100 mt-1 flex items-center gap-1.5">
                                     <i class="fas fa-users text-teal-600 dark:text-teal-400 text-xs"></i>
                                     <span x-text="selectedJob.kuota + ' Posisi'"></span>
@@ -114,7 +114,7 @@
 
                             <!-- Kualifikasi Card -->
                             <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-3.5 flex flex-col justify-between shadow-2xs">
-                                <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Kualifikasi</span>
+                                <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Kualifikasi</span>
                                 <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-100 mt-1 truncate flex items-center gap-1.5" :title="selectedJob.req_label">
                                     <i class="fas fa-graduation-cap text-teal-600 dark:text-teal-400 text-xs"></i>
                                     <span class="truncate" x-text="selectedJob.req_label"></span>
@@ -123,7 +123,7 @@
 
                             <!-- Batas Waktu Card -->
                             <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-3.5 flex flex-col justify-between shadow-2xs">
-                                <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Batas Pendaftaran</span>
+                                <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Batas Pendaftaran</span>
                                 <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-100 mt-1 flex items-center gap-1.5 truncate" :title="selectedJob.batas_daftar_label">
                                     <i class="fas fa-calendar-alt text-teal-600 dark:text-teal-400 text-xs"></i>
                                     <span class="truncate" x-text="selectedJob.batas_daftar_label"></span>
@@ -180,7 +180,7 @@
                                 <div>
                                     <template x-if="selectedJob.is_match">
                                         <a :href="selectedJob.apply_url"
-                                           class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
+                                           class="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
                                             <span>Lamar Posisi Ini</span>
                                             <i class="fas fa-arrow-right text-xs"></i>
                                         </a>
@@ -188,7 +188,7 @@
                                     <template x-if="!selectedJob.is_match">
                                         <button disabled
                                                 :title="'Kualifikasi: ' + selectedJob.req_label"
-                                                class="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-5 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                                class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-5 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider flex items-center gap-1.5">
                                             <i class="fas fa-lock text-xs"></i>
                                             <span>Syarat Tidak Sesuai</span>
                                         </button>
@@ -196,9 +196,16 @@
                                 </div>
                             </template>
 
-                            <template x-if="!selectedJob.is_peserta">
+                            <template x-if="selectedJob.is_authenticated && !selectedJob.is_peserta">
+                                <button disabled
+                                        class="px-5 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-xl font-bold text-xs uppercase tracking-wider cursor-not-allowed">
+                                    Pratinjau Portal
+                                </button>
+                            </template>
+
+                            <template x-if="!selectedJob.is_authenticated">
                                 <a :href="selectedJob.apply_url"
-                                   class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
+                                   class="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
                                     <span>Masuk & Lamar</span>
                                     <i class="fas fa-arrow-right text-xs"></i>
                                 </a>

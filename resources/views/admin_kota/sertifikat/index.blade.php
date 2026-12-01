@@ -10,7 +10,7 @@
                 </div>
                 <div>
                     <h2 class="font-black text-xl text-gray-900 dark:text-gray-100 leading-tight">Registri & Tata Kelola Sertifikat Kota</h2>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium hidden sm:block">Direktori seluruh sertifikat magang resmi, verifikasi keabsahan, dan audit pembatalan (*revocation*)</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium hidden sm:block">Direktori seluruh sertifikat magang resmi, verifikasi keabsahan, dan audit pembatalan (<em>revocation</em>)</p>
                 </div>
             </div>
             <div class="flex items-center gap-2.5">

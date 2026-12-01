@@ -91,3 +91,26 @@ if (
         });
     });
 }
+
+
+// ==========================================================================
+// Accessible Form Validation: Sync aria-invalid with :user-invalid state
+// ==========================================================================
+(function () {
+    const syncAria = (el) => {
+        if (!el || typeof el.matches !== 'function') return;
+        if (el.matches(':user-invalid')) {
+            el.setAttribute('aria-invalid', 'true');
+        } else if (el.matches(':user-valid')) {
+            if (!el.classList.contains('border-rose-500')) {
+                el.removeAttribute('aria-invalid');
+            }
+        }
+    };
+    document.addEventListener('blur', (e) => syncAria(e.target), true);
+    document.addEventListener('input', (e) => {
+        if (e.target && e.target.hasAttribute && e.target.hasAttribute('aria-invalid')) {
+            syncAria(e.target);
+        }
+    });
+})();

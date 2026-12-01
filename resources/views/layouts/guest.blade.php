@@ -1,10 +1,14 @@
-@props(['publicNavigation' => false])
+@props(['publicNavigation' => null])
+@php
+    $publicNavigation = $publicNavigation ?? request()->routeIs('home', 'tracking.*', 'qr.scanner', 'certificate.verify', 'id_card.verify', 'vacancies.show', 'lowongan.show');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="view-transition" content="same-origin">
         <meta name="theme-color" content="#0f766e">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +20,7 @@
         <title>{{ config('app.name', 'Portal Magang') }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="dns-prefetch" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:300,400,500,600,700,800|outfit:300,400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -29,6 +34,7 @@
             }
         </style>
         <script>
+            (function () {
             if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
             } else {
@@ -58,18 +64,20 @@
             if (location.protocol !== 'https:' && !isLocal) {
                 location.replace('https:' + location.href.substring(location.protocol.length));
             }
+            })();
         </script>
     </head>
     <body @class([
-        'min-h-screen font-sans antialiased transition-colors duration-300',
+        'min-h-screen w-full overflow-x-clip font-sans antialiased transition-colors duration-300 flex flex-col',
         'bg-slate-50 text-slate-900 dark:bg-gray-900 dark:text-gray-100' => $publicNavigation,
         'auth-shell relative text-slate-900 dark:text-gray-100' => ! $publicNavigation,
     ])>
         @if ($publicNavigation)
             @include('public.welcome._navbar', ['solid' => true])
-            <main class="min-h-screen pt-20 sm:pt-24">
+            <main class="min-h-screen w-full pt-20 sm:pt-24 flex-1">
                 {{ $slot }}
             </main>
+            @include('public.welcome._footer')
         @else
         {{-- Ambient background glowing Orbs --}}
         <div class="pointer-events-none fixed -top-24 -left-24 h-96 w-96 rounded-full bg-teal-600/10 blur-3xl dark:bg-teal-500/20"></div>

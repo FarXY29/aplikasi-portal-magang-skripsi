@@ -13,56 +13,56 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
-                ->name('register');
+        ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store'])
-                ->middleware('throttle:auth-sensitive');
+        ->middleware('throttle:auth-sensitive');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
-                ->name('login');
+        ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
-                ->middleware('throttle:auth-sensitive');
+        ->middleware('throttle:auth-sensitive');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-                ->name('password.request');
+        ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-                ->middleware('throttle:auth-sensitive')
-                ->name('password.email');
+        ->middleware('throttle:auth-sensitive')
+        ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-                ->name('password.reset');
+        ->name('password.reset');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
-                ->middleware('throttle:auth-sensitive')
-                ->name('password.store');
+        ->middleware('throttle:auth-sensitive')
+        ->name('password.store');
 });
 
 // Rute verifikasi email yang dapat diakses tanpa login (Guest/Public Compatible)
 Route::get('verify-email', EmailVerificationPromptController::class)
-            ->name('verification.notice');
+    ->name('verification.notice');
 
 Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-            ->middleware(['signed', 'throttle:6,1'])
-            ->name('verification.verify');
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
 
 Route::post('resend-verification-guest', [EmailVerificationNotificationController::class, 'storeGuest'])
-            ->middleware('throttle:6,1')
-            ->name('verification.send.guest');
+    ->middleware('throttle:6,1')
+    ->name('verification.send.guest');
 
 Route::middleware('auth')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-                ->middleware('throttle:6,1')
-                ->name('verification.send');
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
-                ->name('password.confirm');
+        ->name('password.confirm');
 
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
-                ->name('logout');
+        ->name('logout');
 });

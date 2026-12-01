@@ -29,23 +29,7 @@ class AppServiceProvider extends ServiceProvider
             $publicUrl = rtrim($publicUrl, '/');
             URL::forceRootUrl($publicUrl);
             URL::forceScheme(parse_url($publicUrl, PHP_URL_SCHEME) ?: 'https');
-        } else {
-            $forwardedHost = request()->header('x-forwarded-host');
-            $forwardedProto = strtolower(trim(explode(',', request()->header('x-forwarded-proto', ''))[0]));
-
-            // Ngrok meneruskan host publik melalui X-Forwarded-Host. Pakai host
-            // tersebut agar QR yang dibuat dari request web tidak berisi localhost.
-            if ($forwardedHost && $forwardedProto === 'https') {
-                $publicHost = trim(explode(',', $forwardedHost)[0]);
-                URL::forceRootUrl('https://'.$publicHost);
-            }
-
-            if ($forwardedProto === 'https' || str_contains(request()->header('host', ''), 'trycloudflare.com')) {
-                URL::forceScheme('https');
-            }
-        }
-
-        if (app()->environment('production') || str_starts_with(config('app.url'), 'https://')) {
+        } elseif (app()->environment('production')) {
             URL::forceScheme('https');
         }
 

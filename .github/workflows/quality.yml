@@ -48,10 +48,18 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
+      - name: Build frontend assets
+        run: npm run build
+
       - name: Prepare application
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          CACHE_DRIVER: array
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          MAIL_MAILER: array
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -59,6 +67,7 @@ jobs:
           DB_USERNAME: laravel
           DB_PASSWORD: secret
         run: |
+          mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/testing storage/framework/views storage/logs bootstrap/cache
           cp .env.example .env
           php artisan migrate --force
 
@@ -66,6 +75,11 @@ jobs:
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          CACHE_DRIVER: array
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          MAIL_MAILER: array
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -76,6 +90,3 @@ jobs:
           php artisan view:cache
           php artisan route:list --except-vendor
           php artisan test --compact
-
-      - name: Build frontend assets
-        run: npm run build

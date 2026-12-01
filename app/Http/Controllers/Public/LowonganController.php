@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\Certificate;
 use App\Models\Instansi;
 use App\Models\InternshipPosition;
 use App\Models\MajorCategory;
@@ -31,16 +32,26 @@ class LowonganController extends Controller
             }
         }
 
-        // Hitung total posisi yang cocok dengan kualifikasi jurusan peserta
+        // Hitung total posisi yang cocok dengan kualifikasi jurusan peserta (menggunakan cache terproyeksi)
         $totalMatchingCount = 0;
         $matchingPositionIds = collect();
         if ($userHasMajor) {
-            $matchingPositionIds = InternshipPosition::where('status', 'buka')
-                ->where('kuota', '>', 0)
-                ->with(['requiredMajorCategory'])
-                ->get()
-                ->filter(fn ($p) => $p->matchesUser($user))
-                ->pluck('id');
+            $matchCacheVersion = (int) Cache::get(InternshipPosition::MATCH_CACHE_VERSION_KEY, 0);
+            $majorCacheKey = InternshipPosition::MATCH_CACHE_PREFIX.$matchCacheVersion.':'
+                .($user->major_id ?? 'txt_'.md5((string) $user->major));
+            $matchingPositionIds = Cache::remember($majorCacheKey, 300, function () use ($user) {
+                $openPositions = Cache::remember('open_internship_positions_matching_v1', 300, function () {
+                    return InternshipPosition::where('status', 'buka')
+                        ->where('kuota', '>', 0)
+                        ->with(['requiredMajorCategory:id,name'])
+                        ->select(['id', 'required_major', 'required_major_category_id', 'status', 'kuota'])
+                        ->get();
+                });
+
+                return $openPositions
+                    ->filter(fn ($p) => $p->matchesUser($user))
+                    ->pluck('id');
+            });
             $totalMatchingCount = $matchingPositionIds->count();
         }
 
@@ -198,6 +209,7 @@ class LowonganController extends Controller
                 'totalInstansi' => Instansi::count(),
                 'totalLowongan' => InternshipPosition::where('status', 'buka')->count(),
                 'totalAlumni' => Application::where('status', 'selesai')->count(),
+                'totalSertifikat' => Certificate::where('status', 'active')->count(),
                 'globalAnnouncement' => Setting::value('announcement'),
             ];
         });
@@ -207,12 +219,13 @@ class LowonganController extends Controller
         $totalInstansi = $cachedData['totalInstansi'];
         $totalLowongan = $cachedData['totalLowongan'];
         $totalAlumni = $cachedData['totalAlumni'];
+        $totalSertifikat = $cachedData['totalSertifikat'] ?? 0;
         $globalAnnouncement = $cachedData['globalAnnouncement'];
 
         if ($request->ajax() || $request->header('X-Alpine-Fetch') || $request->query('partial') === 'grid') {
             return view('public.welcome._lowongan-grid', compact(
                 'lowongans', 'instansis', 'majorCategories',
-                'totalInstansi', 'totalLowongan', 'totalAlumni',
+                'totalInstansi', 'totalLowongan', 'totalAlumni', 'totalSertifikat',
                 'isPeserta', 'userHasMajor', 'userMajorLabel', 'filterJurusanScope', 'totalMatchingCount',
                 'globalAnnouncement'
             ));
@@ -220,7 +233,7 @@ class LowonganController extends Controller
 
         return view('public.welcome', compact(
             'lowongans', 'instansis', 'majorCategories',
-            'totalInstansi', 'totalLowongan', 'totalAlumni',
+            'totalInstansi', 'totalLowongan', 'totalAlumni', 'totalSertifikat',
             'isPeserta', 'userHasMajor', 'userMajorLabel', 'filterJurusanScope', 'totalMatchingCount',
             'globalAnnouncement'
         ));

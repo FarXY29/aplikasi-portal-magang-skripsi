@@ -17,6 +17,7 @@ use App\Services\PdfExportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class ActiveInternController extends Controller
 {
@@ -200,10 +201,15 @@ class ActiveInternController extends Controller
         $app = Application::with(['user', 'position.instansi', 'pembimbing_lapangan'])->findOrFail($id);
         $this->authorize('view', $app);
 
+        $bulanInt = filter_var($request->input('bulan'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 12],
+        ]);
+        $bulanInt = $bulanInt !== false ? (int) $bulanInt : null;
+
         $query = Attendance::where('application_id', $id)->orderBy('date', 'asc');
 
-        if ($request->has('bulan') && $request->bulan != '') {
-            $query->whereMonth('date', $request->bulan);
+        if ($bulanInt !== null) {
+            $query->whereMonth('date', $bulanInt);
         }
 
         $data = $query->get();
@@ -211,9 +217,13 @@ class ActiveInternController extends Controller
         $payload = [
             'data' => $data,
             'app' => $app,
-            'bulan' => $request->bulan ? Carbon::create()->month($request->bulan)->translatedFormat('F') : 'Semua Periode',
+            'bulan' => $bulanInt !== null
+                ? Carbon::createFromDate(null, $bulanInt, 1)->translatedFormat('F')
+                : 'Semua Periode',
         ];
 
-        return $this->pdfService->stream('pdf.admin_instansi.rekap_absensi', $payload, 'Laporan-Absensi-'.$app->user->name.'.pdf', 'a4', 'portrait');
+        $filename = 'Laporan-Absensi-'.(Str::slug($app->user->name) ?: 'peserta').'.pdf';
+
+        return $this->pdfService->stream('pdf.admin_instansi.rekap_absensi', $payload, $filename, 'a4', 'portrait');
     }
 }

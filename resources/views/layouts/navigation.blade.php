@@ -117,7 +117,7 @@
             
             <div class="flex items-center gap-1.5 flex-shrink-0">
                 <x-ui.theme-toggle class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-gray-700 text-slate-600 dark:text-gray-300 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-gray-600 dark:hover:text-white transition-all duration-200 active:scale-95 shadow-2xs border border-slate-200 dark:border-gray-600" />
-                <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
+                <form method="POST" action="{{ route('logout') }}" data-turbo="false" class="flex-shrink-0">
                     @csrf
                     <button type="submit" 
                             title="Keluar / Logout"
@@ -153,7 +153,7 @@
 
                 <div @mouseenter="showTooltip($el, 'Logout')"
                      @mouseleave="hideTooltip()">
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-turbo="false">
                         @csrf
                         <button type="submit" 
                                 class="w-9 h-9 flex items-center justify-center rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white dark:bg-rose-900/30 dark:text-rose-400 dark:hover:bg-rose-600 dark:hover:text-white transition-all duration-200 active:scale-95 shadow-2xs border border-rose-200/60 dark:border-rose-900/50">

@@ -1,6 +1,5 @@
 @import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
-@import '@fortawesome/fontawesome-free/css/solid.min.css';
-@import '@fortawesome/fontawesome-free/css/regular.min.css';
+@import './fontawesome-woff2.css';
 
 @tailwind base;
 @tailwind components;
@@ -25,59 +24,142 @@
     font-family: 'Outfit', sans-serif;
 }
 
-/* Custom Modern Scrollbar */
-::-webkit-scrollbar { 
-    width: 8px; 
-    height: 8px;
-}
-::-webkit-scrollbar-track { 
-    background: #f1f5f9; 
-}
-::-webkit-scrollbar-thumb { 
-    background: #cbd5e1; 
-    border-radius: 9999px;
-    border: 2px solid #f1f5f9;
-}
-::-webkit-scrollbar-thumb:hover { 
-    background: #94a3b8; 
+/* ==========================================================================
+   Modern Standard Scrollbars (W3C scrollbar-color & scrollbar-width)
+   ========================================================================== */
+:root {
+    --scrollbar-thumb: #cbd5e1;
+    --scrollbar-track: #f1f5f9;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-/* Custom Modern Scrollbar (thin, for logbook sidebar lists) */
-.custom-scrollbar::-webkit-scrollbar { width: 4px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+.dark {
+    --scrollbar-thumb: #334155;
+    --scrollbar-track: #0f172a;
+}
+
+/* Custom Modern Scrollbar (thin, for logbook sidebar and panels) */
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
 
 /* Hide horizontal scrollbar but keep functionality for Quick Pills */
-.no-scrollbar::-webkit-scrollbar {
-    display: none;
-}
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
 
-/* Custom slim scrollbar for inner panels (e.g. logbook activity list) */
-.custom-scrollbar::-webkit-scrollbar {
-    width: 4px;
+/* Legacy WebKit fallback scoped in @supports not to prevent property conflicts */
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar { 
+        width: 8px; 
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track { 
+        background: var(--scrollbar-track); 
+    }
+    ::-webkit-scrollbar-thumb { 
+        background: var(--scrollbar-thumb); 
+        border-radius: 9999px;
+        border: 2px solid var(--scrollbar-track);
+    }
+    ::-webkit-scrollbar-thumb:hover { 
+        background: #94a3b8; 
+    }
+    .dark ::-webkit-scrollbar-thumb:hover { 
+        background: #475569; 
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { 
+        width: 4px; 
+        height: 4px; 
+    }
+    .custom-scrollbar::-webkit-scrollbar-track { 
+        background: transparent; 
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb { 
+        background: var(--scrollbar-thumb); 
+        border-radius: 4px; 
+        border: none;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { 
+        background: #94a3b8; 
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { 
+        background: #475569; 
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
 }
-.custom-scrollbar::-webkit-scrollbar-track {
+
+/* ==========================================================================
+   Modern HTML <dialog> Architecture (Native Top-Layer & Overscroll Containment)
+   ========================================================================== */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+dialog.modern-dialog {
+    margin: auto;
+    padding: 0;
+    border: none;
     background: transparent;
+    max-height: 94vh;
+    transition:
+        opacity 0.25s ease-out,
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        display 0.25s allow-discrete,
+        overlay 0.25s allow-discrete;
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
+
+dialog.modern-dialog[open] {
+    opacity: 1;
+    transform: scale(1) translateY(0);
 }
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #334155;
+
+@starting-style {
+    dialog.modern-dialog[open] {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+
+dialog.modern-dialog::backdrop {
+    transition:
+        opacity 0.25s ease-out,
+        display 0.25s allow-discrete,
+        overlay 0.25s allow-discrete;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
 }
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+
+dialog.modern-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog.modern-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.modern-dialog,
+    dialog.modern-dialog::backdrop {
+        transition: none;
+        transform: none;
+    }
 }
 
 /* Modern UI/UX Utilities */
@@ -111,6 +193,14 @@
 }
 .dark .table-row-hover:hover {
     background-color: rgba(20, 184, 166, 0.1);
+}
+
+/* Responsive Table Scroll Container Accessibility & Sticky Header Standards */
+[role="region"][tabindex="0"] {
+    outline-offset: -2px;
+}
+[role="region"][tabindex="0"]:focus-visible {
+    outline: 2px solid #0d9488;
 }
 
 /* Premium Sasirangan Modern Background - Adaptive & Eye-Comfort */
@@ -620,6 +710,28 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
     @apply mb-1.5 ml-1 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-gray-300;
 }
 
+/* ==========================================================================
+   Modern Form Validation Feedback (:user-invalid, :user-valid, :has())
+   ========================================================================== */
+.auth-input:user-invalid,
+.modern-input:user-invalid {
+    border-color: #f43f5e !important;
+    background-color: #fff1f2 !important;
+}
+.dark .auth-input:user-invalid,
+.dark .modern-input:user-invalid {
+    border-color: #f43f5e !important;
+    background-color: rgba(136, 19, 55, 0.15) !important;
+}
+
+/* Dynamically style label when nested control is :user-invalid using :has() */
+.auth-field-group:has(:user-invalid) .auth-label {
+    color: #e11d48;
+}
+.dark .auth-field-group:has(:user-invalid) .auth-label {
+    color: #fb7185;
+}
+
 /* Keyframe animations for entrance and micro-interactions */
 @keyframes authFadeUp {
     from { opacity: 0; transform: translateY(18px) scale(0.99); }
@@ -713,3 +825,16 @@ button, a, .btn, [role="button"] {
 }
 
 
+
+/* Remove @tailwindcss/forms & browser built-in chevrons when a custom dropdown icon is used */
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+select.appearance-none {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+}

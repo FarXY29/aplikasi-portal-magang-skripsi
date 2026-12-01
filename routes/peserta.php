@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceDisputeController;
 use App\Http\Controllers\LogbookController;
 use App\Http\Controllers\Peserta\ApplicationController as PesertaApplicationController;
 use App\Http\Controllers\Peserta\DashboardController as PesertaDashboardController;
@@ -35,7 +36,7 @@ Route::middleware(['auth', 'role:peserta'])->prefix('peserta')->name('peserta.')
         ->middleware('throttle:attendance-clock')
         ->name('absen.pulang');
     Route::post('/absen/izin', [AttendanceController::class, 'permission'])->name('absen.izin');
-    Route::post('/absensi/{attendance}/dispute', [\App\Http\Controllers\AttendanceDisputeController::class, 'store'])->name('absensi.dispute');
+    Route::post('/absensi/{attendance}/dispute', [AttendanceDisputeController::class, 'store'])->name('absensi.dispute');
 });
 
 Route::middleware(['auth', 'role:peserta', 'throttle:availability-check'])->group(function () {

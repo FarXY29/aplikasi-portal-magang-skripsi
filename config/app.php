@@ -1,5 +1,10 @@
 <?php
 
+use App\EnvKit\EnvKitDebugServiceProvider;
+use App\Providers\AppServiceProvider;
+use App\Providers\AuthServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 
@@ -160,17 +165,16 @@ return [
     */
 
     'providers' => ServiceProvider::defaultProviders()->merge(array_values(array_filter([
-        (env('APP_ENV') === 'local' && class_exists(App\EnvKit\EnvKitDebugServiceProvider::class))
-            ? App\EnvKit\EnvKitDebugServiceProvider::class
+        (env('APP_ENV') === 'local' && class_exists(EnvKitDebugServiceProvider::class))
+            ? EnvKitDebugServiceProvider::class
             : null,
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
-        // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
+        AppServiceProvider::class,
+        AuthServiceProvider::class,
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
     ])))->toArray(),
 
     /*

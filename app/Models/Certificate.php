@@ -5,10 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class Certificate extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            Cache::forget('landing_page_stats_v3');
+        });
+
+        static::deleted(function () {
+            Cache::forget('landing_page_stats_v3');
+        });
+    }
 
     protected $fillable = [
         'application_id',

@@ -25,20 +25,26 @@ class ApplicationPolicy
     public function view(User $user, Application $application): bool
     {
         if ($user->hasPortalRole('peserta')) {
-            return $user->id === $application->user_id;
+            return (int) $user->id === (int) $application->user_id;
         }
 
         if ($user->hasPortalRole('pembimbing_lapangan')) {
-            return $user->id === $application->pembimbing_lapangan_id ||
-                ($application->position && $user->instansi_id === $application->position->instansi_id);
+            return $application->pembimbing_lapangan_id !== null
+                && (int) $user->id === (int) $application->pembimbing_lapangan_id;
         }
 
         if ($user->hasPortalRole('admin_instansi')) {
-            return $application->position && $user->instansi_id === $application->position->instansi_id;
+            $instansiId = $application->position?->instansi_id;
+
+            return $instansiId !== null
+                && $user->instansi_id !== null
+                && (int) $user->instansi_id === (int) $instansiId;
         }
 
         if ($user->hasPortalRole('pembimbing')) {
-            return $application->user && $user->id === $application->user->pembimbing_sekolah_id;
+            return $application->user
+                && $application->user->pembimbing_sekolah_id !== null
+                && (int) $user->id === (int) $application->user->pembimbing_sekolah_id;
         }
 
         return false;
@@ -51,7 +57,9 @@ class ApplicationPolicy
     {
         return $user->hasPortalRole('pembimbing_lapangan')
             && $user->hasPortalPermission('input-grading')
-            && $user->id === $application->pembimbing_lapangan_id;
+            && $application->pembimbing_lapangan_id !== null
+            && (int) $user->id === (int) $application->pembimbing_lapangan_id
+            && in_array($application->status_value, ['diterima', 'selesai'], true);
     }
 
     /**
@@ -59,10 +67,13 @@ class ApplicationPolicy
      */
     public function manageActiveIntern(User $user, Application $application): bool
     {
-        return $user->hasPortalRole('admin_instansi') &&
-            $user->hasPortalPermission('approve-lamaran') &&
-            $application->position &&
-            $user->instansi_id === $application->position->instansi_id;
+        $instansiId = $application->position?->instansi_id;
+
+        return $user->hasPortalRole('admin_instansi')
+            && $user->hasPortalPermission('approve-lamaran')
+            && $instansiId !== null
+            && $user->instansi_id !== null
+            && (int) $user->instansi_id === (int) $instansiId;
     }
 
     /**
@@ -73,14 +84,18 @@ class ApplicationPolicy
         if ($user->hasPortalRole('pembimbing_lapangan')) {
             return $user->hasPortalPermission('batch-approve-logbook')
                 && $user->hasPortalPermission('verify-attendance')
-                && $user->id === $application->pembimbing_lapangan_id;
+                && $application->pembimbing_lapangan_id !== null
+                && (int) $user->id === (int) $application->pembimbing_lapangan_id;
         }
 
         if ($user->hasPortalRole('admin_instansi')) {
+            $instansiId = $application->position?->instansi_id;
+
             return $user->hasPortalPermission('batch-approve-logbook')
                 && $user->hasPortalPermission('verify-attendance')
-                && $application->position
-                && $user->instansi_id === $application->position->instansi_id;
+                && $instansiId !== null
+                && $user->instansi_id !== null
+                && (int) $user->instansi_id === (int) $instansiId;
         }
 
         return false;

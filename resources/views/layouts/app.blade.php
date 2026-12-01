@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="view-transition" content="same-origin">
     <meta name="theme-color" content="#0d9488">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,11 +23,11 @@
 
     <style>
         [x-cloak] { display: none !important; }
-        /* Sembunyikan scrollbar default tapi tetap bisa scroll */
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+
+
+
+
+
 
         /* Transisi tombol aksi & baris tabel (dipakai lintas halaman admin) */
         .action-btn { transition: all 0.2s ease; }
@@ -36,6 +37,7 @@
     @stack('head')
     @stack('styles')
     <script>
+        (function () {
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -65,6 +67,7 @@
         if (location.protocol !== 'https:' && !isLocal) {
             location.replace('https:' + location.href.substring(location.protocol.length));
         }
+        })();
     </script>
 </head>
 <body class="font-sans antialiased bg-slate-50 dark:bg-gray-900 text-slate-800 dark:text-gray-100 transition-colors duration-300" 
@@ -113,9 +116,9 @@
                    'translate-x-0': sidebarOpen,
                    '-translate-x-full': !sidebarOpen,
                    'lg:w-20': sidebarCollapsed,
-                   'lg:w-72': !sidebarCollapsed
+                   'lg:w-64': !sidebarCollapsed
                }"
-               class="hidden md:flex fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-gray-800 border-r border-slate-200/90 dark:border-gray-700/80 shadow-2xl lg:shadow-none lg:static lg:inset-auto lg:translate-x-0 transition-all duration-300 ease-in-out transform h-full flex-col flex-shrink-0 overflow-x-hidden">
+               class="hidden md:flex fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-slate-200/90 dark:border-gray-700/80 shadow-2xl lg:shadow-none lg:static lg:inset-auto lg:translate-x-0 transition-all duration-300 ease-in-out transform h-full flex-col flex-shrink-0 overflow-x-hidden">
             @include('layouts.navigation')
         </aside>
 
@@ -179,7 +182,7 @@
                         <i class="fas fa-bars text-xl"></i>
                     </button>
 
-                <div class="flex items-center min-w-0">
+                    <!-- Brand Logo Mobile -->
                     <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
                         <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center p-1 shadow-2xs flex-shrink-0">
                             <x-ui.application-logo class="w-full h-full fill-current text-white" />
@@ -275,9 +278,9 @@
             });
         })();
     </script>
-    <!-- Global Image Modal -->
-    <div id="global-image-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 sm:p-6 opacity-0 pointer-events-none transition-all duration-300 backdrop-blur-md" onclick="closeImageModal()">
-        <div class="relative max-w-5xl max-h-[92vh] w-full flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+    <!-- Global Image Modal (Native <dialog>) -->
+    <dialog id="global-image-modal" closedby="any" class="modern-dialog fixed inset-0 z-50 max-w-5xl w-full p-4 sm:p-6 outline-none bg-transparent">
+        <div class="relative max-w-5xl max-h-[92vh] w-full flex flex-col items-center justify-center">
             <!-- Top Controls Bar -->
             <div class="w-full flex items-center justify-between gap-4 mb-3 text-white">
                 <div class="flex items-center gap-2.5 truncate">
@@ -298,11 +301,11 @@
             </div>
 
             <!-- Image Viewport -->
-            <div class="relative w-full flex items-center justify-center overflow-hidden rounded-2xl bg-black/40 border border-white/10 p-1.5 shadow-2xl">
+            <div class="relative w-full flex items-center justify-center overflow-hidden rounded-2xl bg-black/60 border border-white/10 p-1.5 shadow-2xl">
                 <img id="global-image-modal-img" src="" class="max-w-full max-h-[80vh] object-contain rounded-xl select-none" alt="Preview Image">
             </div>
         </div>
-    </div>
+    </dialog>
 
     <script>
         function openImageModal(src, title = 'Pratinjau Foto') {
@@ -317,8 +320,9 @@
             if (titleEl) titleEl.textContent = title || 'Pratinjau Foto';
             if (linkEl) linkEl.href = src;
 
-            document.body.classList.add('overflow-hidden');
-            modal.classList.remove('opacity-0', 'pointer-events-none');
+            if (typeof modal.showModal === 'function') {
+                modal.showModal();
+            }
         }
         
         function closeImageModal() {
@@ -327,19 +331,31 @@
             
             if (!modal) return;
 
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            document.body.classList.remove('overflow-hidden');
+            if (typeof modal.close === 'function') {
+                modal.close();
+            }
             
             setTimeout(() => {
                 if (img) img.src = '';
-            }, 300);
+            }, 250);
         }
         
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeImageModal();
+        (function() {
+            const imgModal = document.getElementById('global-image-modal');
+            if (imgModal) {
+                imgModal.addEventListener('click', function(e) {
+                    if (e.target !== imgModal) return;
+                    const rect = imgModal.getBoundingClientRect();
+                    const isInDialog = (
+                        rect.top <= e.clientY &&
+                        e.clientY <= rect.top + rect.height &&
+                        rect.left <= e.clientX &&
+                        e.clientX <= rect.left + rect.width
+                    );
+                    if (!isInDialog) closeImageModal();
+                });
             }
-        });
+        })();
     </script>
     <x-ui.confirm-dialog />
 
