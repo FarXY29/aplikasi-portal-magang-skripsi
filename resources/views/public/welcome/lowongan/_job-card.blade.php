@@ -7,7 +7,7 @@
             $isClosingSoon = ($diffDays >= 0 && $diffDays <= 7);
         }
 
-        $cleanDinas = trim(str_ireplace(['dinas', 'badan', 'kantor', 'bagian', 'sekretariat'], '', $loker->instansi->nama_dinas));
+        $cleanDinas = trim(str_ireplace(['dinas', 'badan', 'kantor', 'bagian', 'sekretariat'], '', $loker->instansi?->nama_dinas ?? ''));
         $initials = strtoupper(substr($cleanDinas, 0, 2));
 
         $isMatch = false;
@@ -24,8 +24,8 @@
             'kuota' => $loker->kuota,
             'isClosingSoon' => $isClosingSoon,
             'initials' => $initials,
-            'instansi_nama' => $loker->instansi->nama_dinas,
-            'instansi_alamat' => $loker->instansi->alamat ?? '',
+            'instansi_nama' => $loker->instansi?->nama_dinas ?? 'Instansi Pemerintah',
+            'instansi_alamat' => $loker->instansi?->alamat ?? '',
             'category_name' => $loker->requiredMajorCategory?->name ?? '',
             'required_major' => $loker->required_major ?? '',
             'deskripsi' => \App\Services\HtmlSanitizer::clean($loker->deskripsi ?? ''),
@@ -33,6 +33,7 @@
             'batas_daftar_label' => !empty($loker->batas_daftar) ? \Carbon\Carbon::parse($loker->batas_daftar)->translatedFormat('d F Y') : 'Ditentukan Admin',
             'apply_url' => route('peserta.daftar.form', $loker->id),
             'show_url' => route('lowongan.show', $loker->id),
+            'is_authenticated' => auth()->check(),
             'is_peserta' => ($isPeserta ?? false),
             'is_match' => $isMatch,
             'req_label' => $reqLabel,
@@ -43,7 +44,11 @@
          x-intersect.once="$el.classList.add('revealed')">
         <!-- Job Card Wrapper -->
         <div @click="openJobModal(@js($jobData))"
-             class="cursor-pointer group bg-white dark:bg-gray-800 rounded-[2rem] border border-slate-200/80 dark:border-gray-700 overflow-hidden hover:shadow-xl hover:border-teal-300 dark:hover:border-teal-500 hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col h-full relative shadow-xs w-full">
+             role="button"
+             tabindex="0"
+             @keydown.enter.self="openJobModal(@js($jobData))"
+             @keydown.space.self.prevent="openJobModal(@js($jobData))"
+             class="cursor-pointer group bg-white dark:bg-gray-800 rounded-[2rem] border border-slate-200/80 dark:border-gray-700 overflow-hidden hover:shadow-xl hover:border-teal-300 dark:hover:border-teal-500 hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col h-full relative shadow-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2">
 
             <!-- Card Header Bar -->
             <div class="px-6 pt-6 pb-4 flex items-center justify-between gap-3 border-b border-slate-50 dark:border-gray-700/60 shrink-0">
@@ -54,18 +59,18 @@
                     </span>
 
                     @if($isClosingSoon)
-                        <span class="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider animate-pulse">
-                            ⏰ Segera Ditutup
+                        <span class="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider">
+                            <i class="fas fa-clock text-[10px]"></i> Segera Ditutup
                         </span>
                     @endif
 
                     @if($loker->kuota < 3)
                         <span class="inline-flex items-center gap-1 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60 text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider">
-                            🔥 Sisa {{ $loker->kuota }} Kursi
+                            <i class="fas fa-circle-exclamation text-[10px]"></i> Sisa {{ $loker->kuota }} Kursi
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1 bg-slate-100 dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 text-[10px] px-2.5 py-1 rounded-lg font-bold">
-                            💺 Kuota: {{ $loker->kuota }}
+                            <i class="fas fa-users text-[10px]"></i> Kuota: {{ $loker->kuota }}
                         </span>
                     @endif
                 </div>
@@ -83,9 +88,9 @@
                     <h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-gray-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors duration-300 line-clamp-1 leading-snug" title="{{ $loker->judul_posisi }}">
                         {{ $loker->judul_posisi }}
                     </h3>
-                    <p class="text-xs text-slate-500 dark:text-gray-400 flex items-center font-bold mt-1.5">
-                        <i class="fas fa-building text-teal-600 dark:text-teal-400 mr-2 shrink-0"></i>
-                        <span class="truncate">{{ $loker->instansi->nama_dinas }}</span>
+                    <p class="text-xs text-slate-600 dark:text-gray-300 flex items-center font-bold mt-1.5">
+                        <i class="fas fa-building text-teal-700 dark:text-teal-400 mr-2 shrink-0"></i>
+                        <span class="truncate">{{ $loker->instansi?->nama_dinas ?? 'Instansi Pemerintah' }}</span>
                     </p>
                 </div>
             </div>
@@ -95,26 +100,26 @@
                 <div class="flex flex-wrap items-center gap-2 mb-4">
                     @if($loker->requiredMajorCategory)
                         <span class="inline-flex items-center px-3 py-1 rounded-xl text-[11px] font-bold bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 max-w-full">
-                            <i class="fas fa-layer-group mr-2 text-teal-600 dark:text-teal-400 shrink-0"></i>
+                            <i class="fas fa-layer-group mr-2 text-teal-700 dark:text-teal-400 shrink-0"></i>
                             <span class="truncate">{{ $loker->requiredMajorCategory->name }}</span>
                         </span>
                     @endif
                     @if($loker->required_major && (!$loker->requiredMajorCategory || $loker->required_major !== $loker->requiredMajorCategory->name))
                         <span class="inline-flex items-center px-3 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-gray-900 text-slate-700 dark:text-gray-300 border border-slate-200 dark:border-gray-700 max-w-full">
-                            <i class="fas fa-graduation-cap mr-2 text-teal-600 dark:text-teal-400 shrink-0"></i>
+                            <i class="fas fa-graduation-cap mr-2 text-teal-700 dark:text-teal-400 shrink-0"></i>
                             <span class="truncate" title="{{ $loker->required_major }}">{{ $loker->required_major }}</span>
                         </span>
                     @endif
                     @if(preg_match('/SMA|SMK/i', (string) $loker->required_major))
                         <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[10px] font-black bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 shrink-0">
-                            🎒 SMA/SMK
+                            SMA/SMK
                         </span>
                     @endif
                 </div>
 
                 <!-- Excerpt description -->
-                <div class="prose prose-sm text-slate-500 dark:text-gray-400 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-6 font-medium">
-                    {{ strip_tags($loker->deskripsi) }}
+                <div class="prose prose-sm text-slate-600 dark:text-gray-300 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-6 font-medium">
+                    {{ html_entity_decode(strip_tags((string) $loker->deskripsi), ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </div>
             </div>
 
@@ -123,26 +128,27 @@
                 @auth
                     @if(auth()->user()->hasPortalRole('peserta'))
                         @if($isMatch)
-                            <a @click.stop href="{{ route('peserta.daftar.form', $loker->id) }}" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3.5 px-4 rounded-2xl font-bold shadow-md active:scale-98 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                            <a @click.stop href="{{ route('peserta.daftar.form', $loker->id) }}" class="w-full bg-teal-700 hover:bg-teal-800 text-white py-3.5 px-4 rounded-2xl font-bold shadow-md active:scale-98 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
                                 <span>Lamar Posisi Ini</span>
                                 <i class="fas fa-arrow-right text-xs"></i>
                             </a>
                         @else
                             <div class="w-full" title="Kualifikasi yang dibutuhkan: {{ $reqLabel }}">
-                                <button disabled class="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 py-3 px-3 rounded-2xl font-bold cursor-not-allowed text-xs flex items-center justify-center gap-1.5 uppercase tracking-wider">
+                                <button disabled class="w-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 py-3 px-3 rounded-2xl font-bold cursor-not-allowed text-xs flex items-center justify-center gap-1.5 uppercase tracking-wider">
                                     <i class="fas fa-lock text-xs"></i>
                                     <span>Syarat Tidak Sesuai</span>
                                 </button>
-                                <p class="text-[10px] text-center text-slate-400 dark:text-gray-500 mt-1 truncate px-1 font-medium">
+                                <p class="text-[10px] text-center text-slate-600 dark:text-gray-300 mt-1 truncate px-1 font-medium">
                                     Khusus: {{ Str::limit($reqLabel, 26) }}
                                 </p>
                             </div>
                         @endif
-                    @elseif(auth()->user()->hasPortalRole(['admin_kota', 'admin_instansi']))
-                        <button disabled class="w-full text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-3.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl uppercase tracking-wider">Pratinjau Admin</button>
+                    @else
+                        <button disabled class="w-full text-center text-xs font-bold text-gray-700 dark:text-gray-200 py-3.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl uppercase tracking-wider">Pratinjau Portal</button>
+
                     @endif
                 @else
-                    <a @click.stop href="{{ route('peserta.daftar.form', $loker->id) }}" class="w-full bg-slate-900 dark:bg-teal-600 hover:bg-teal-600 dark:hover:bg-teal-500 text-white py-3.5 px-4 rounded-2xl font-bold shadow-md active:scale-98 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <a @click.stop href="{{ route('peserta.daftar.form', $loker->id) }}" class="w-full bg-slate-900 dark:bg-teal-700 hover:bg-teal-600 dark:hover:bg-teal-500 text-white py-3.5 px-4 rounded-2xl font-bold shadow-md active:scale-98 transition text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2">
                         <span>Masuk & Lamar</span>
                         <i class="fas fa-arrow-right text-xs"></i>
                     </a>

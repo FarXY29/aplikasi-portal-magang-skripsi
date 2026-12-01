@@ -105,8 +105,8 @@
                             
                             <div class="bg-gray-50 dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-700/80 shadow-xs"
                                 x-data="{
-                                    previewUrl: '{{ $instansi->ttd_kepala ? asset('storage/' . $instansi->ttd_kepala) : '' }}',
-                                    originalUrl: '{{ $instansi->ttd_kepala ? asset('storage/' . $instansi->ttd_kepala) : '' }}',
+                                    previewUrl: '{{ $instansi->ttd_kepala ? route('storage.access', ['type' => 'signature', 'filename' => basename($instansi->ttd_kepala)]) : '' }}',
+                                    originalUrl: '{{ $instansi->ttd_kepala ? route('storage.access', ['type' => 'signature', 'filename' => basename($instansi->ttd_kepala)]) : '' }}',
                                     isNew: false,
                                     imgFailed: false,
                                     handleFileChange(e) {

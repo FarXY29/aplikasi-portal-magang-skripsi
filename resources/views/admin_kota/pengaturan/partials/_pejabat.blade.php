@@ -30,8 +30,8 @@
         </div>
         <div class="md:col-span-2"
              x-data="{
-                 currentUrl: @js(!empty($settings['ttd_image']) ? asset('storage/' . $settings['ttd_image']) : '', JSON_UNESCAPED_SLASHES),
-                 previewUrl: @js(!empty($settings['ttd_image']) ? asset('storage/' . $settings['ttd_image']) : '', JSON_UNESCAPED_SLASHES),
+                 currentUrl: @js(!empty($settings['ttd_image']) ? route('storage.access', ['type' => 'signature', 'filename' => basename($settings['ttd_image'])]) : '', JSON_UNESCAPED_SLASHES),
+                 previewUrl: @js(!empty($settings['ttd_image']) ? route('storage.access', ['type' => 'signature', 'filename' => basename($settings['ttd_image'])]) : '', JSON_UNESCAPED_SLASHES),
                  isNew: false,
                  imgFailed: false,
                  handleFileChange(event) {

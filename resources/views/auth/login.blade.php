@@ -23,7 +23,7 @@
                     </x-ui.alert>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}" class="space-y-5">
+                <form method="POST" action="{{ route('login') }}" data-turbo="false" class="space-y-5">
                     @csrf
 
                     <x-auth.field
@@ -32,6 +32,7 @@
                         type="text"
                         value="{{ old('email') }}"
                         placeholder="Masukkan email atau username"
+                        autocomplete="username webauthn"
                         icon="far fa-envelope"
                         :required="true"
                         :autofocus="true"

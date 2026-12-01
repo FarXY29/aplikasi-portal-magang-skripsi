@@ -1,19 +1,7 @@
-<x-guest-layout>
+<x-guest-layout :public-navigation="true">
     <div class="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 w-full max-w-4xl mx-auto" x-data="qrScannerManager()" x-init="init()">
         
-        <!-- Navigation Back -->
-        <div class="mb-6 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="group inline-flex items-center text-xs sm:text-sm font-bold text-slate-500 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition">
-                <div class="w-8 h-8 rounded-xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 flex items-center justify-center mr-2.5 group-hover:border-teal-500 dark:group-hover:border-teal-400 shadow-2xs transition">
-                    <i class="fas fa-arrow-left text-xs text-slate-400 dark:text-gray-500 group-hover:text-teal-600 dark:group-hover:text-teal-400"></i>
-                </div>
-                Kembali ke Beranda
-            </a>
-
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200/60 dark:border-teal-800/60 text-teal-700 dark:text-teal-300 text-[11px] font-extrabold uppercase tracking-wider">
-                <i class="fas fa-shield-halved text-xs"></i> Portal Verifikasi Resmi
-            </span>
-        </div>
+        
 
         <!-- Main Card Container -->
         <div class="bg-white dark:bg-gray-800 rounded-[2.5rem] shadow-xl border border-slate-200/80 dark:border-gray-700 overflow-hidden">
@@ -26,21 +14,21 @@
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-gray-100 tracking-tight font-display">
                     Verifikasi Keabsahan Sertifikat & ID Card
                 </h1>
-                <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-gray-400 max-w-md mx-auto leading-relaxed font-medium">
+                <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-gray-300 max-w-md mx-auto leading-relaxed font-medium">
                     Pindai kode QR pada ID Card peserta magang, sertifikat resmi, unggah berkas, atau cari berdasarkan nomor registrasi Pemerintah Kota Banjarmasin.
                 </p>
 
                 <!-- Dual-Tab Navigation Buttons -->
                 <div class="mt-6 inline-flex p-1.5 rounded-2xl bg-slate-100 dark:bg-gray-900/90 border border-slate-200 dark:border-gray-700/80 max-w-sm w-full">
                     <button type="button" @click="switchTab('camera')" 
-                            class="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-2"
-                            :class="activeTab === 'camera' ? 'bg-white dark:bg-gray-800 text-teal-700 dark:text-teal-400 shadow-md' : 'text-slate-500 dark:text-gray-400 hover:text-slate-800 dark:hover:text-gray-200'">
+                            class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-2"
+                            :class="activeTab === 'camera' ? 'bg-white dark:bg-gray-800 text-teal-700 dark:text-teal-400 shadow-md' : 'text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-gray-200'">
                         <i class="fas fa-camera text-xs"></i>
                         <span>Pemindai QR</span>
                     </button>
                     <button type="button" @click="switchTab('manual')" 
-                            class="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-2"
-                            :class="activeTab === 'manual' ? 'bg-white dark:bg-gray-800 text-teal-700 dark:text-teal-400 shadow-md' : 'text-slate-500 dark:text-gray-400 hover:text-slate-800 dark:hover:text-gray-200'">
+                            class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-2"
+                            :class="activeTab === 'manual' ? 'bg-white dark:bg-gray-800 text-teal-700 dark:text-teal-400 shadow-md' : 'text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-gray-200'">
                         <i class="fas fa-magnifying-glass text-xs"></i>
                         <span>Cari Nomor</span>
                     </button>
@@ -68,13 +56,13 @@
                             <!-- Laser Line Animation -->
                             <div class="absolute w-full h-0.5 bg-gradient-to-r from-transparent via-teal-400 to-transparent left-0 laser-line shadow-[0_0_12px_#2dd4bf]"></div>
                         </div>
-                        <span class="text-[10px] text-teal-300 bg-slate-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full mt-4 font-black tracking-widest uppercase border border-teal-500/30">
+                        <span class="text-[10px] text-teal-300 bg-slate-950/90 px-3.5 py-1.5 rounded-full mt-4 font-black tracking-widest uppercase border border-teal-500/30">
                             Memindai Kode QR...
                         </span>
                     </div>
 
                     <!-- Placeholder Screen (Camera Inactive) -->
-                    <div id="scanner-placeholder" x-show="!isScanning" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 backdrop-blur-sm text-slate-300 p-6 text-center">
+                    <div id="scanner-placeholder" x-show="!isScanning" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-300 p-6 text-center">
                         <div class="w-16 h-16 rounded-2xl bg-teal-500/20 border border-teal-500/30 text-teal-400 flex items-center justify-center mb-3 shadow-inner">
                             <i class="fas fa-camera text-2xl"></i>
                         </div>
@@ -95,7 +83,7 @@
                                 @click="startScanning()" 
                                 x-show="!isScanning" 
                                 :disabled="isStarting"
-                                class="flex-1 bg-teal-600 hover:bg-teal-700 active:scale-98 text-white px-5 py-3.5 rounded-2xl text-xs uppercase tracking-wider font-extrabold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed">
+                                class="flex-1 bg-teal-700 hover:bg-teal-800 active:scale-98 text-white px-5 py-3.5 rounded-2xl text-xs uppercase tracking-wider font-extrabold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed">
                             <i class="fas fa-camera text-sm" :class="{ 'fa-spin': isStarting }"></i>
                             <span x-text="isStarting ? 'Menyiapkan...' : 'Buka Kamera'">Buka Kamera</span>
                         </button>
@@ -166,15 +154,21 @@
                     <h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-gray-100">
                         Cari Nomor Sertifikat / ID Card
                     </h3>
-                    <p class="text-xs text-slate-500 dark:text-gray-400 leading-relaxed font-medium">
+                    <p class="text-xs text-slate-600 dark:text-gray-300 leading-relaxed font-medium">
                         Masukkan Nomor Sertifikat resmi atau Token Verifikasi ID Card untuk melihat data keabsahan.
                     </p>
                 </div>
 
-                <form action="{{ route('certificate.search') }}" method="POST" class="space-y-4" x-data="{ manualInput: '' }">
+                @if(session('error') || $errors->has('nomor_sertifikat'))
+                    <x-ui.alert type="error" :dismissible="true">
+                        {{ session('error') ?? $errors->first('nomor_sertifikat') }}
+                    </x-ui.alert>
+                @endif
+
+                <form action="{{ route('certificate.search') }}" method="POST" class="space-y-4" x-data="{ manualInput: @js((string) old('nomor_sertifikat', '')) }">
                     @csrf
                     <div>
-                        <label for="nomor_sertifikat" class="block text-xs font-extrabold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                        <label for="nomor_sertifikat" class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
                             Nomor Sertifikat / Token ID Card
                         </label>
                         <div class="relative">
@@ -188,13 +182,13 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 active:scale-98 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider">
+                    <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 active:scale-98 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider">
                         <i class="fas fa-search text-xs"></i>
                         <span>Verifikasi Sekarang</span>
                     </button>
                 </form>
 
-                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200/70 dark:border-gray-800 text-xs text-slate-500 dark:text-gray-400 space-y-1.5">
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200/70 dark:border-gray-800 text-xs text-slate-600 dark:text-gray-300 space-y-1.5">
                     <span class="font-bold text-slate-700 dark:text-slate-300 block mb-1">
                         <i class="fas fa-circle-info text-teal-600 dark:text-teal-400 mr-1"></i> Informasi Tambahan:
                     </span>
@@ -203,7 +197,7 @@
             </div>
 
             <!-- Footer Card Note -->
-            <div class="px-6 sm:px-8 py-4 bg-slate-50 dark:bg-gray-900/60 border-t border-slate-100 dark:border-gray-700/80 text-center text-slate-400 dark:text-slate-500 text-[11px] font-medium flex items-center justify-center gap-2">
+            <div class="px-6 sm:px-8 py-4 bg-slate-50 dark:bg-gray-900/60 border-t border-slate-100 dark:border-gray-700/80 text-center text-slate-600 dark:text-slate-300 text-[11px] font-medium flex items-center justify-center gap-2">
                 <i class="fas fa-lock text-teal-600 dark:text-teal-400 text-xs"></i>
                 <span>Sistem Verifikasi Digital Terenkripsi Pemerintah Kota Banjarmasin</span>
             </div>
@@ -234,7 +228,7 @@
 
         function qrScannerManager() {
             return {
-                activeTab: 'camera',
+                activeTab: @js((session('error') || $errors->has('nomor_sertifikat')) ? 'manual' : 'camera'),
                 isScanning: false,
                 isStarting: false,
                 availableCameras: [],
@@ -540,30 +534,52 @@
                     decodedText = String(decodedText || '').trim();
                     if (!decodedText) return;
 
+                    if (/^(javascript|data|vbscript):/i.test(decodedText)) {
+                        this.stopScanning().then(() => {
+                            this.resultHtml = "<span class='text-rose-500 font-bold'>Format QR tidak valid.</span>";
+                            this.setStatus("Gagal", "text-rose-600 font-extrabold");
+                        });
+                        return;
+                    }
+
                     playBeepSound();
                     this.resultHtml = "<span class='text-teal-600 dark:text-teal-400 flex items-center justify-center gap-1.5'><i class='fas fa-check-circle'></i> QR Berhasil Terdeteksi! Mengalihkan...</span>";
-                    
+
                     this.stopScanning().then(() => {
-                        if (decodedText.includes('/verify-id-card/')) {
-                            window.location.href = decodedText;
-                        } else if (decodedText.includes('/verify-certificate/')) {
-                            window.location.href = decodedText;
-                        } else {
-                            const idCardMatch = decodedText.match(/verify-id-card\/([a-zA-Z0-9_\-]+)/);
-                            if (idCardMatch) {
-                                window.location.href = "{{ url('/verify-id-card') }}/" + idCardMatch[1];
+                        let pathname = decodedText;
+                        let isExternalUrl = false;
+                        if (/^https?:\/\//i.test(decodedText)) {
+                            try {
+                                const parsed = new URL(decodedText);
+                                pathname = parsed.pathname;
+                                isExternalUrl = parsed.origin !== window.location.origin;
+                            } catch (e) {
+                                this.resultHtml = "<span class='text-rose-500 font-bold'>Format tautan QR tidak valid.</span>";
+                                this.setStatus("Gagal", "text-rose-600 font-extrabold");
                                 return;
                             }
-
-                            const certMatch = decodedText.match(/verify-certificate\/([a-zA-Z0-9_\-]+)/);
-                            if (certMatch) {
-                                window.location.href = "{{ url('/verify-certificate') }}/" + certMatch[1];
-                                return;
-                            }
-
-                            // Default attempt ID Card verification
-                            window.location.href = "{{ url('/verify-id-card') }}/" + encodeURIComponent(decodedText);
                         }
+
+                        const idCardMatch = pathname.match(/verify-id-card\/([a-zA-Z0-9_\-]+)/);
+                        if (idCardMatch) {
+                            window.location.href = "{{ url('/verify-id-card') }}/" + encodeURIComponent(idCardMatch[1]);
+                            return;
+                        }
+
+                        const certMatch = pathname.match(/verify-certificate\/([a-zA-Z0-9_\-]+)/);
+                        if (certMatch) {
+                            window.location.href = "{{ url('/verify-certificate') }}/" + encodeURIComponent(certMatch[1]);
+                            return;
+                        }
+
+                        if (isExternalUrl) {
+                            this.resultHtml = "<span class='text-rose-500 font-bold'>QR Code tidak berasal dari sistem verifikasi SiMagang.</span>";
+                            this.setStatus("Gagal", "text-rose-600 font-extrabold");
+                            return;
+                        }
+
+                        // Default attempt ID Card verification for raw token
+                        window.location.href = "{{ url('/verify-id-card') }}/" + encodeURIComponent(decodedText);
                     });
                 }
             };

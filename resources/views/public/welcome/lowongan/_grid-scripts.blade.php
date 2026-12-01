@@ -1,27 +1,39 @@
+@php
+    $qSearch = is_scalar(request('search')) ? (string) request('search') : '';
+    $qInstansiId = is_scalar(request('instansi_id')) ? (string) request('instansi_id') : '';
+    $qMajorCategoryId = is_scalar(request('major_category_id')) ? (string) request('major_category_id') : '';
+    $qJurusan = is_scalar(request('jurusan')) ? (string) request('jurusan') : '';
+    $qPosisi = is_scalar(request('posisi')) ? (string) request('posisi') : '';
+    $qSort = is_scalar(request('sort')) ? (string) request('sort') : 'latest';
+    $qFilterJurusan = is_scalar(request('filter_jurusan')) ? (string) request('filter_jurusan') : ($filterJurusanScope ?? '');
+    $defaultFilterJurusan = ($userHasMajor ?? false) ? 'my_major' : 'all';
+@endphp
 <!-- Alpine Grid Manager Script (Live AJAX Filtering, Central Modal & URL State Sync) -->
 <script>
     function lowonganGridManager() {
         return {
             isLoading: false,
+            errorMessage: '',
             mobileFilterOpen: false,
             modalOpen: false,
             selectedJob: null,
             copied: false,
             debounceTimer: null,
             filterState: {
-                search: '{{ request('search') }}',
-                instansi_id: '{{ request('instansi_id') }}',
-                major_category_id: '{{ request('major_category_id') }}',
-                jurusan: '{{ request('jurusan') }}',
-                sort: '{{ request('sort', 'latest') }}',
-                filter_jurusan: '{{ request('filter_jurusan', $filterJurusanScope ?? '') }}'
+                search: @js($qSearch),
+                instansi_id: @js($qInstansiId),
+                major_category_id: @js($qMajorCategoryId),
+                jurusan: @js($qJurusan),
+                posisi: @js($qPosisi),
+                sort: @js($qSort ?: 'latest'),
+                filter_jurusan: @js($qFilterJurusan)
             },
             tempFilter: {
-                instansi_id: '{{ request('instansi_id') }}',
-                major_category_id: '{{ request('major_category_id') }}',
-                jurusan: '{{ request('jurusan') }}',
-                sort: '{{ request('sort', 'latest') }}',
-                filter_jurusan: '{{ request('filter_jurusan', $filterJurusanScope ?? '') }}'
+                instansi_id: @js($qInstansiId),
+                major_category_id: @js($qMajorCategoryId),
+                jurusan: @js($qJurusan),
+                sort: @js($qSort ?: 'latest'),
+                filter_jurusan: @js($qFilterJurusan)
             },
             initGrid() {
                 this.setupPaginationLinks();
@@ -42,8 +54,13 @@
                 this.filterState.instansi_id = params.get('instansi_id') || '';
                 this.filterState.major_category_id = params.get('major_category_id') || '';
                 this.filterState.jurusan = params.get('jurusan') || '';
+                this.filterState.posisi = params.get('posisi') || '';
                 this.filterState.sort = params.get('sort') || 'latest';
-                this.filterState.filter_jurusan = params.get('filter_jurusan') || '{{ ($userHasMajor ?? false) ? 'my_major' : 'all' }}';
+                this.filterState.filter_jurusan = params.get('filter_jurusan') || @js($defaultFilterJurusan);
+                this.syncHeroSearch();
+            },
+            syncHeroSearch() {
+                window.dispatchEvent(new CustomEvent('lowongan-search-sync', { detail: this.filterState.search || '' }));
             },
             activeFilterCount() {
                 let count = 0;
@@ -74,11 +91,12 @@
 
                 if (navigator.share) {
                     navigator.share(shareData).catch(() => {});
-                } else {
-                    navigator.clipboard.writeText(this.selectedJob.show_url);
-                    this.copied = true;
-                    window.dispatchEvent(new CustomEvent('notify', { detail: 'Tautan lowongan berhasil disalin ke clipboard!' }));
-                    setTimeout(() => { this.copied = false; }, 2500);
+                } else if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(this.selectedJob.show_url).then(() => {
+                        this.copied = true;
+                        window.dispatchEvent(new CustomEvent('notify', { detail: 'Tautan lowongan berhasil disalin ke clipboard!' }));
+                        setTimeout(() => { this.copied = false; }, 2500);
+                    }).catch(() => {});
                 }
             },
             openMobileFilter() {
@@ -108,7 +126,7 @@
                 this.tempFilter.major_category_id = '';
                 this.tempFilter.jurusan = '';
                 this.tempFilter.sort = 'latest';
-                this.tempFilter.filter_jurusan = '{{ ($userHasMajor ?? false) ? 'my_major' : 'all' }}';
+                this.tempFilter.filter_jurusan = @js($defaultFilterJurusan);
                 this.applyMobileFilter();
             },
             setQuickJurusan(jurusan) {
@@ -124,6 +142,7 @@
                 if (key === 'instansi_id') this.filterState.instansi_id = '';
                 if (key === 'major_category_id') this.filterState.major_category_id = '';
                 if (key === 'jurusan') this.filterState.jurusan = '';
+                if (key === 'posisi') this.filterState.posisi = '';
                 if (key === 'sort') this.filterState.sort = 'latest';
                 if (key === 'filter_jurusan') this.filterState.filter_jurusan = 'all';
                 this.applyFilter();
@@ -133,16 +152,19 @@
                 this.filterState.instansi_id = '';
                 this.filterState.major_category_id = '';
                 this.filterState.jurusan = '';
+                this.filterState.posisi = '';
                 this.filterState.sort = 'latest';
-                this.filterState.filter_jurusan = '{{ ($userHasMajor ?? false) ? 'my_major' : 'all' }}';
+                this.filterState.filter_jurusan = @js($defaultFilterJurusan);
                 this.applyFilter();
             },
             applyFilter() {
+                this.syncHeroSearch();
                 const params = new URLSearchParams();
                 if (this.filterState.search) params.append('search', this.filterState.search);
                 if (this.filterState.instansi_id) params.append('instansi_id', this.filterState.instansi_id);
                 if (this.filterState.major_category_id) params.append('major_category_id', this.filterState.major_category_id);
                 if (this.filterState.jurusan) params.append('jurusan', this.filterState.jurusan);
+                if (this.filterState.posisi) params.append('posisi', this.filterState.posisi);
                 if (this.filterState.sort && this.filterState.sort !== 'latest') params.append('sort', this.filterState.sort);
                 if (this.filterState.filter_jurusan) params.append('filter_jurusan', this.filterState.filter_jurusan);
 
@@ -153,6 +175,7 @@
             },
             fetchGrid(fetchUrl, pushState = true, targetUrl = null) {
                 this.isLoading = true;
+                this.errorMessage = '';
 
                 fetch(fetchUrl, {
                     headers: {
@@ -182,11 +205,11 @@
                         currentPagination.innerHTML = newPagination.innerHTML;
                     }
 
-                    // 3. Update Results Count Badge
-                    const newCount = doc.getElementById('lowongan-results-count');
-                    const currentCount = document.getElementById('lowongan-results-count');
-                    if (newCount && currentCount) {
-                        currentCount.innerHTML = newCount.innerHTML;
+                    // 3. Update Results Count Badge & Reset Action
+                    const newActions = doc.getElementById('lowongan-results-actions');
+                    const currentActions = document.getElementById('lowongan-results-actions');
+                    if (newActions && currentActions) {
+                        currentActions.innerHTML = newActions.innerHTML;
                     }
 
                     // 4. Update Active Filter Chips
@@ -215,6 +238,8 @@
                     console.error('Error fetching grid partial:', err);
                     if (targetUrl) {
                         window.location.href = targetUrl;
+                    } else {
+                        this.errorMessage = 'Gagal memuat daftar lowongan. Silakan muat ulang atau coba lagi.';
                     }
                 })
                 .finally(() => {

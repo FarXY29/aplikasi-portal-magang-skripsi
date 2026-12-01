@@ -1,16 +1,20 @@
-<x-guest-layout>
+<x-guest-layout :public-navigation="true">
     <div class="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 w-full max-w-2xl mx-auto" x-data="{ copied: false }">
         
-        <!-- Navigation Back & Quick Actions -->
-        <div class="mb-6 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="group inline-flex items-center text-xs sm:text-sm font-bold text-slate-500 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition">
-                <div class="w-8 h-8 rounded-xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 flex items-center justify-center mr-2.5 group-hover:border-teal-500 dark:group-hover:border-teal-400 shadow-2xs transition">
-                    <i class="fas fa-arrow-left text-xs text-slate-400 dark:text-gray-500 group-hover:text-teal-600 dark:group-hover:text-teal-400"></i>
-                </div>
-                Kembali ke Beranda
-            </a>
+        <!-- Breadcrumb & Quick Actions -->
+        <div class="mb-6 flex items-center justify-between gap-3">
+            <nav aria-label="Breadcrumb" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-gray-300">
+                <a href="{{ route('home') }}" class="hover:text-teal-600 dark:hover:text-teal-400 transition flex items-center gap-1.5">
+                    <i class="fas fa-home text-xs text-slate-400 dark:text-gray-500"></i>
+                    <span>Beranda</span>
+                </a>
+                <span class="text-slate-300 dark:text-gray-600">/</span>
+                <a href="{{ route('qr.scanner') }}" class="hover:text-teal-600 dark:hover:text-teal-400 transition">Scan QR</a>
+                <span class="text-slate-300 dark:text-gray-600">/</span>
+                <span class="text-teal-600 dark:text-teal-400 font-extrabold">Verifikasi ID Card</span>
+            </nav>
 
-            <a href="{{ route('qr.scanner') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-400 text-xs font-bold shadow-2xs transition">
+            <a href="{{ route('qr.scanner') }}" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-400 text-xs font-bold shadow-2xs transition">
                 <i class="fas fa-qrcode text-teal-600 dark:text-teal-400 text-xs"></i>
                 <span>Pindai Ulang</span>
             </a>
@@ -31,7 +35,7 @@
                     <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-gray-100 font-display">
                         ID Card Tidak Ditemukan
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-gray-400 mt-2 max-w-sm mx-auto leading-relaxed">
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-gray-300 mt-2 max-w-sm mx-auto leading-relaxed">
                         Token verifikasi ID Card tidak terdaftar pada pangkalan data resmi Pemerintah Kota Banjarmasin.
                     </p>
                 </div>
@@ -39,18 +43,18 @@
                 <div class="p-6 sm:p-8 space-y-6 text-center">
                     @if(!empty($searchedToken))
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200/70 dark:border-gray-800 text-left">
-                            <span class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Token yang Dipindai:</span>
+                            <span class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Token yang Dipindai:</span>
                             <span class="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 break-all select-all">{{ $searchedToken }}</span>
                         </div>
                     @endif
 
                     <div class="space-y-3">
-                        <p class="text-xs text-slate-500 dark:text-gray-400 leading-relaxed max-w-md mx-auto">
+                        <p class="text-xs text-slate-600 dark:text-gray-300 leading-relaxed max-w-md mx-auto">
                             Pastikan Anda memindai QR Code resmi yang tercantum pada ID Card fisik atau elektronik peserta magang Pemerintah Kota Banjarmasin.
                         </p>
                         
                         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                            <a href="{{ route('qr.scanner') }}" class="bg-teal-600 hover:bg-teal-700 text-white font-extrabold px-6 py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition flex items-center gap-2">
+                            <a href="{{ route('qr.scanner') }}" class="bg-teal-700 hover:bg-teal-800 text-white font-extrabold px-6 py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition flex items-center gap-2">
                                 <i class="fas fa-camera text-xs"></i>
                                 <span>Coba Pindai Ulang</span>
                             </a>
@@ -82,15 +86,15 @@
                     <!-- Participant Identity Preview -->
                     <div class="p-5 rounded-2xl bg-slate-50 dark:bg-gray-900/80 border border-slate-200/80 dark:border-gray-700/80 flex items-center gap-4">
                         <div class="w-14 h-14 rounded-2xl bg-slate-200 dark:bg-gray-800 text-slate-400 flex items-center justify-center overflow-hidden shrink-0 border border-slate-300 dark:border-gray-700">
-                            @if($app->user->photo && Storage::disk('public')->exists($app->user->photo))
-                                <img src="{{ Storage::disk('public')->url($app->user->photo) }}" class="w-full h-full object-cover grayscale opacity-75" alt="{{ $app->user->name }}">
+                            @if($app->user?->photo && Storage::disk('public')->exists($app->user->photo))
+                                <img src="{{ Storage::disk('public')->url($app->user->photo) }}" class="w-full h-full object-cover grayscale opacity-75" alt="{{ $app->user?->name ?? 'Peserta' }}">
                             @else
                                 <i class="fas fa-user text-xl"></i>
                             @endif
                         </div>
                         <div class="space-y-0.5">
-                            <h3 class="text-base font-black text-slate-800 dark:text-gray-100 line-through">{{ $app->user->name }}</h3>
-                            <p class="text-xs text-slate-500 dark:text-gray-400 font-medium">{{ $app->user->asal_instansi ?? 'Institusi Pendidikan' }}</p>
+                            <h3 class="text-base font-black text-slate-800 dark:text-gray-100 line-through">{{ $app->user?->name ?? 'Peserta' }}</h3>
+                            <p class="text-xs text-slate-600 dark:text-gray-300 font-medium">{{ $app->user?->asal_instansi ?? 'Institusi Pendidikan' }}</p>
                             <span class="inline-block text-[10px] font-mono text-rose-600 dark:text-rose-400 font-bold">Status: {{ ucfirst($app->status_value) }}</span>
                         </div>
                     </div>
@@ -108,7 +112,7 @@
                         <i class="fas fa-user-graduate text-3xl"></i>
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-sky-600 text-white text-[10px] font-black uppercase tracking-widest mb-2 shadow-xs">
+                    <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-sky-700 text-white text-[10px] font-black uppercase tracking-widest mb-2 shadow-xs">
                         <i class="fas fa-check-circle text-xs"></i> Masa Magang Selesai
                     </span>
 
@@ -124,17 +128,17 @@
                     <!-- Participant Identity Block -->
                     <div class="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70">
                         <div class="w-20 h-20 rounded-2xl bg-white dark:bg-gray-800 shadow-md border-2 border-teal-500/30 overflow-hidden shrink-0 flex items-center justify-center">
-                            @if($app->user->photo && Storage::disk('public')->exists($app->user->photo))
-                                <img src="{{ Storage::disk('public')->url($app->user->photo) }}" class="w-full h-full object-cover" alt="{{ $app->user->name }}">
+                            @if($app->user?->photo && Storage::disk('public')->exists($app->user->photo))
+                                <img src="{{ Storage::disk('public')->url($app->user->photo) }}" class="w-full h-full object-cover" alt="{{ $app->user?->name ?? 'Peserta' }}">
                             @else
                                 <i class="fas fa-user text-3xl text-slate-400"></i>
                             @endif
                         </div>
                         <div class="text-center sm:text-left space-y-1">
                             <span class="text-[10px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-widest block">Alumni Peserta Magang</span>
-                            <h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-gray-100 font-display">{{ $app->user->name }}</h2>
-                            <p class="text-xs font-semibold text-slate-500 dark:text-gray-400">{{ $app->user->asal_instansi ?? '-' }}</p>
-                            @if(!empty($app->user->nik))
+                            <h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-gray-100 font-display">{{ $app->user?->name ?? 'Peserta' }}</h2>
+                            <p class="text-xs font-semibold text-slate-600 dark:text-gray-300">{{ $app->user?->asal_instansi ?? '-' }}</p>
+                            @if(!empty($app->user?->nik))
                                 <span class="inline-block font-mono text-[10px] bg-white dark:bg-gray-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded border border-slate-200 dark:border-gray-700 font-bold">
                                     NIK / NIM: {{ $app->user->masked_nik }}
                                 </span>
@@ -145,13 +149,13 @@
                     <!-- Details Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70 space-y-1">
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Instansi Penempatan</span>
-                            <span class="font-bold text-slate-800 dark:text-gray-200 block">{{ $app->position->instansi->nama_dinas }}</span>
-                            <span class="text-[11px] text-slate-500 dark:text-gray-400 block">{{ $app->position->judul_posisi }}</span>
+                            <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider block">Instansi Penempatan</span>
+                            <span class="font-bold text-slate-800 dark:text-gray-200 block">{{ $app->position?->instansi?->nama_dinas ?? 'Instansi Pemerintah' }}</span>
+                            <span class="text-[11px] text-slate-600 dark:text-gray-300 block">{{ $app->position?->judul_posisi ?? '-' }}</span>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70 space-y-1">
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Periode Magang</span>
+                            <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider block">Periode Magang</span>
                             <span class="font-bold text-slate-800 dark:text-gray-200 block">
                                 {{ \Carbon\Carbon::parse($app->tanggal_mulai)->translatedFormat('d M Y') }} s/d {{ \Carbon\Carbon::parse($app->tanggal_selesai)->translatedFormat('d M Y') }}
                             </span>
@@ -165,14 +169,14 @@
                                 <span class="font-black text-emerald-800 dark:text-emerald-300 block">Sertifikat Kelulusan Tersedia</span>
                                 <p class="text-[11px] text-emerald-700 dark:text-emerald-400">Nomor: {{ $app->nomor_sertifikat ?? $app->certificate?->nomor_sertifikat }}</p>
                             </div>
-                            <a href="{{ route('certificate.verify', $app->token_verifikasi) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-sm transition">
+                            <a href="{{ route('certificate.verify', $app->token_verifikasi) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-sm transition">
                                 <i class="fas fa-award text-xs"></i>
                                 <span>Lihat Sertifikat</span>
                             </a>
                         </div>
                     @endif
 
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200/70 dark:border-gray-800 text-center text-xs text-slate-500 dark:text-gray-400">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-gray-900 border border-slate-200/70 dark:border-gray-800 text-center text-xs text-slate-600 dark:text-gray-300">
                         <i class="fas fa-info-circle mr-1 text-teal-600"></i> Kartu fisik ID Card ini berfungsi sebagai arsip tanda pengenal selama periode magang yang telah diselesaikan.
                     </div>
                 </div>
@@ -186,7 +190,7 @@
                         <i class="fas fa-id-card-clip text-3xl"></i>
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-teal-600 text-white text-[10px] font-black uppercase tracking-widest mb-2 shadow-xs">
+                    <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-teal-700 text-white text-[10px] font-black uppercase tracking-widest mb-2 shadow-xs">
                         <i class="fas fa-shield-check text-xs"></i> Kartu Identitas Resmi & Aktif
                     </span>
 
@@ -204,8 +208,8 @@
                     <div class="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-2xl bg-gradient-to-r from-teal-50/50 via-slate-50 to-white dark:from-gray-900 dark:via-gray-900/80 dark:to-gray-800 border border-teal-100 dark:border-gray-700/80 shadow-2xs">
                         <!-- Photo Frame -->
                         <div class="w-24 h-24 rounded-2xl bg-white dark:bg-gray-800 shadow-md border-2 border-teal-500/30 overflow-hidden shrink-0 flex items-center justify-center relative">
-                            @if($app->user->photo && Storage::disk('public')->exists($app->user->photo))
-                                <img src="{{ Storage::disk('public')->url($app->user->photo) }}" class="w-full h-full object-cover" alt="{{ $app->user->name }}">
+                            @if($app->user?->photo && Storage::disk('public')->exists($app->user->photo))
+                                <img src="{{ Storage::disk('public')->url($app->user->photo) }}" class="w-full h-full object-cover" alt="{{ $app->user?->name ?? 'Peserta' }}">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-teal-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 flex flex-col items-center justify-center text-slate-400">
                                     <i class="fas fa-user text-3xl text-teal-600/60 dark:text-teal-400/60 mb-1"></i>
@@ -223,18 +227,18 @@
                                 <i class="fas fa-circle-check text-xs"></i> Terdaftar Resmi
                             </span>
                             <h2 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-gray-100 font-display">
-                                {{ $app->user->name }}
+                                {{ $app->user?->name ?? 'Peserta' }}
                             </h2>
                             <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-gray-300">
-                                {{ $app->user->asal_instansi ?? 'Institusi Pendidikan' }}
+                                {{ $app->user?->asal_instansi ?? 'Institusi Pendidikan' }}
                             </p>
                             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                                @if(!empty($app->user->nik))
+                                @if(!empty($app->user?->nik))
                                     <span class="inline-block font-mono text-[11px] bg-white dark:bg-gray-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-gray-700 font-bold">
                                         NIK/NIM: {{ $app->user->masked_nik }}
                                     </span>
                                 @endif
-                                @if(!empty($app->user->majorDetail?->name) || !empty($app->user->major))
+                                @if(!empty($app->user?->majorDetail?->name) || !empty($app->user?->major))
                                     <span class="inline-block text-[11px] bg-teal-100/60 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 px-2.5 py-0.5 rounded-lg font-bold">
                                         {{ $app->user->majorDetail?->name ?? $app->user->major }}
                                     </span>
@@ -247,12 +251,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                         <!-- Instansi Penempatan -->
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70 space-y-1">
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Instansi Penempatan</span>
+                            <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider block">Instansi Penempatan</span>
                             <span class="font-bold text-slate-800 dark:text-gray-200 block text-xs sm:text-sm">
-                                {{ $app->position->instansi->nama_dinas }}
+                                {{ $app->position?->instansi?->nama_dinas ?? 'Instansi Pemerintah' }}
                             </span>
                             @if(!empty($app->position->instansi->alamat))
-                                <span class="text-[11px] text-slate-500 dark:text-gray-400 block leading-tight">
+                                <span class="text-[11px] text-slate-600 dark:text-gray-300 block leading-tight">
                                     {{ $app->position->instansi->alamat }}
                                 </span>
                             @endif
@@ -260,9 +264,9 @@
 
                         <!-- Posisi Magang -->
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70 space-y-1">
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Posisi / Divisi</span>
+                            <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider block">Posisi / Divisi</span>
                             <span class="font-bold text-slate-800 dark:text-gray-100 text-xs sm:text-sm block">
-                                {{ $app->position->judul_posisi }}
+                                {{ $app->position?->judul_posisi ?? '-' }}
                             </span>
                             <span class="text-[11px] text-teal-600 dark:text-teal-400 font-semibold block">
                                 Kode: {{ $app->position->instansi->kode_unit_kerja ?? '-' }}
@@ -271,23 +275,23 @@
 
                         <!-- Periode Magang -->
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70 space-y-1">
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Periode Pelaksanaan</span>
+                            <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider block">Periode Pelaksanaan</span>
                             <span class="font-bold text-slate-800 dark:text-gray-200 block">
                                 {{ \Carbon\Carbon::parse($app->tanggal_mulai)->translatedFormat('d F Y') }}
                             </span>
-                            <span class="text-[11px] text-slate-500 dark:text-gray-400 block">
+                            <span class="text-[11px] text-slate-600 dark:text-gray-300 block">
                                 s/d {{ \Carbon\Carbon::parse($app->tanggal_selesai)->translatedFormat('d F Y') }}
                             </span>
                         </div>
 
                         <!-- Pembimbing Lapangan -->
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200/70 dark:border-gray-700/70 space-y-1">
-                            <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Pembimbing Lapangan</span>
+                            <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider block">Pembimbing Lapangan</span>
                             <span class="font-bold text-slate-800 dark:text-gray-200 block">
                                 {{ $app->pembimbing_lapangan->name ?? 'Ditetapkan Dinas' }}
                             </span>
                             @if(!empty($app->pembimbing_lapangan->nip))
-                                <span class="text-[10px] font-mono text-slate-500 dark:text-gray-400 block">
+                                <span class="text-[10px] font-mono text-slate-600 dark:text-gray-300 block">
                                     NIP: {{ $app->pembimbing_lapangan->nip }}
                                 </span>
                             @endif
@@ -308,7 +312,7 @@
                     <!-- Action Bar -->
                     <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
                         <!-- Copy Share Link -->
-                        <button @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2500)" 
+                        <button @click="if (navigator.clipboard?.writeText) { navigator.clipboard.writeText(window.location.href).then(() => { copied = true; setTimeout(() => copied = false, 2500); }).catch(() => {}); }" 
                                 type="button" 
                                 class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl border border-slate-200 dark:border-gray-700 font-bold text-xs transition"
                                 :class="copied ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300' : 'bg-slate-100 hover:bg-slate-200 dark:bg-gray-900 dark:hover:bg-gray-800 text-slate-700 dark:text-gray-300'">
@@ -316,7 +320,7 @@
                             <span x-text="copied ? 'Tautan Tersalin!' : 'Salin Tautan ID Card'">Salin Tautan ID Card</span>
                         </button>
 
-                        <a href="{{ route('qr.scanner') }}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition">
+                        <a href="{{ route('qr.scanner') }}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition">
                             <i class="fas fa-qrcode text-xs"></i>
                             <span>Pindai Kartu Lain</span>
                         </a>
@@ -325,7 +329,7 @@
             @endif
 
             <!-- Footer Card Note -->
-            <div class="px-6 sm:px-8 py-4 bg-slate-50 dark:bg-gray-900/60 border-t border-slate-100 dark:border-gray-700/80 text-center text-slate-400 dark:text-slate-500 text-[11px] font-medium flex items-center justify-center gap-2">
+            <div class="px-6 sm:px-8 py-4 bg-slate-50 dark:bg-gray-900/60 border-t border-slate-100 dark:border-gray-700/80 text-center text-slate-600 dark:text-slate-300 text-[11px] font-medium flex items-center justify-center gap-2">
                 <i class="fas fa-lock text-teal-600 dark:text-teal-400 text-xs"></i>
                 <span>Verifikasi Identitas Resmi Pemerintah Kota Banjarmasin</span>
             </div>

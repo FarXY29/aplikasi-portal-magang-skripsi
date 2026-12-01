@@ -20,10 +20,10 @@
             onConfirm = $event.detail.onConfirm || null;
         });
     "
+    @modal-closed.window="if ($event.detail === 'ui-confirm-dialog') isOpen = false"
 >
     <x-ui.modal name="ui-confirm-dialog" :show="false" maxWidth="sm">
-        <!-- We use a custom x-show on the modal content to sync with our component state -->
-        <div x-show="isOpen" @click.away="isOpen = false" class="p-6">
+        <div x-show="isOpen" class="p-6">
             <div class="flex items-center justify-center mb-4">
                 <div class="rounded-full p-3 flex items-center justify-center" 
                      :class="{ 'bg-red-100 text-red-600': type === 'danger', 'bg-yellow-100 text-yellow-600': type === 'warning', 'bg-blue-100 text-blue-600': type === 'info', }">

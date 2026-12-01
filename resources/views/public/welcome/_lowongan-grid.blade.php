@@ -10,6 +10,17 @@
     {{-- Filter Bar (Headers, Filter Chips, Mobile Sheet, Desktop Filters, Quick Tags) --}}
     @include('public.welcome.lowongan._filter-bar')
 
+    <!-- Error Banner (AJAX Filter / History Navigation Failure) -->
+    <div x-show="errorMessage && !isLoading" x-cloak role="alert" class="mb-6 p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+            <i class="fas fa-circle-exclamation text-rose-700 dark:text-rose-400 text-base shrink-0 mt-0.5 sm:mt-0"></i>
+            <p class="text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-200" x-text="errorMessage"></p>
+        </div>
+        <button type="button" @click="applyFilter()" class="min-h-[44px] px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold uppercase tracking-wider transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2">
+            Coba Lagi
+        </button>
+    </div>
+
     <!-- Skeleton Loading State (Shown During Live Fetching) -->
     <div x-show="isLoading" x-cloak class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 w-full animate-pulse">
         @for($i = 0; $i < 6; $i++)
@@ -59,11 +70,11 @@
 
                 <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
                     @if(($isPeserta ?? false) && ($userHasMajor ?? false) && ($filterJurusanScope ?? '') === 'my_major')
-                        <button type="button" @click="setFilterJurusan('all')" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-2xl text-xs font-bold transition shadow-md uppercase tracking-wider active:scale-95">
+                        <button type="button" @click="setFilterJurusan('all')" class="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-2xl text-xs font-bold transition shadow-md uppercase tracking-wider active:scale-95">
                             <i class="fas fa-globe text-xs"></i> Lihat Semua Lowongan
                         </button>
                     @endif
-                    <button type="button" @click="resetAllFilters()" class="inline-flex items-center gap-2 bg-slate-900 dark:bg-teal-600 hover:bg-teal-600 dark:hover:bg-teal-500 text-white px-6 py-3 rounded-2xl text-xs font-bold transition shadow-md uppercase tracking-wider cursor-pointer">
+                    <button type="button" @click="resetAllFilters()" class="inline-flex items-center gap-2 bg-slate-900 dark:bg-teal-700 hover:bg-teal-600 dark:hover:bg-teal-500 text-white px-6 py-3 rounded-2xl text-xs font-bold transition shadow-md uppercase tracking-wider cursor-pointer">
                         <i class="fas fa-undo text-xs"></i> Reset Semua Filter
                     </button>
                     <a href="{{ route('peserta.apply_automatic.form') }}" class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 px-6 py-3 rounded-2xl text-xs font-bold transition uppercase tracking-wider">

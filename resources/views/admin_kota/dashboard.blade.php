@@ -582,6 +582,9 @@
 
             function bootDashboard() {
                 if (dashboardBootScheduled) return;
+                if (typeof Chart === 'undefined' && (!window.SimagangVendor || !window.SimagangVendor.chart)) {
+                    return;
+                }
 
                 dashboardBootScheduled = true;
                 loadChartJs()
@@ -591,13 +594,16 @@
                         startAutoRefreshTimer();
                     })
                     .catch((error) => {
+                        dashboardBootScheduled = false;
                         console.warn('Dashboard tetap dimuat tanpa grafik:', error);
                         setupEventListeners();
                         startAutoRefreshTimer();
                     });
             }
 
-            bootDashboard();
+            if (document.readyState !== 'loading') {
+                bootDashboard();
+            }
             document.addEventListener('DOMContentLoaded', bootDashboard);
             document.addEventListener('turbo:load', bootDashboard);
 

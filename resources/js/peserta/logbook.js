@@ -20,6 +20,15 @@
         }
     }
 
+    let currentObjectUrl = null;
+
+    function revokeCurrentObjectUrl() {
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = null;
+        }
+    }
+
     function previewImage(input) {
         const preview = document.getElementById('preview-img');
         const previewContainer = document.getElementById('image-preview');
@@ -27,23 +36,22 @@
         const removeBtn = document.getElementById('remove-btn');
         
         if (input && input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                if (preview) preview.src = e.target.result;
-                if (previewContainer) previewContainer.classList.remove('hidden');
-                if (emptyState) emptyState.classList.add('hidden');
-                if (removeBtn) {
-                    removeBtn.classList.remove('hidden');
-                    removeBtn.classList.add('flex');
-                }
-            };
-            reader.readAsDataURL(input.files[0]);
+            revokeCurrentObjectUrl();
+            currentObjectUrl = URL.createObjectURL(input.files[0]);
+            if (preview) preview.src = currentObjectUrl;
+            if (previewContainer) previewContainer.classList.remove('hidden');
+            if (emptyState) emptyState.classList.add('hidden');
+            if (removeBtn) {
+                removeBtn.classList.remove('hidden');
+                removeBtn.classList.add('flex');
+            }
         } else {
             removeImage();
         }
     }
 
     function removeImage() {
+        revokeCurrentObjectUrl();
         const fileInput = document.getElementById('foto');
         if (fileInput) fileInput.value = '';
         const preview = document.getElementById('preview-img');
@@ -181,6 +189,8 @@
     window.initLogbookLocation = initLogbookLocation;
 
     registerAlpineData();
+
+    document.addEventListener('turbo:before-cache', revokeCurrentObjectUrl);
 
     if (!window.__pesertaLogbookLocationWired) {
         window.__pesertaLogbookLocationWired = true;
