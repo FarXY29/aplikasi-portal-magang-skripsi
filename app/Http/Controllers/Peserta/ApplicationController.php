@@ -40,9 +40,9 @@ class ApplicationController extends Controller
             return redirect()->route('home')->with('error', "Posisi ini khusus kualifikasi: {$expected}.");
         }
 
-        // 2. Cek Kuota Master (Kapasitas Ruangan)
-        if ($position->kuota <= 0) {
-            return redirect()->route('home')->with('error', 'Lowongan ini sedang ditutup (Kapasitas 0).');
+        // 2. Cek Status & Kuota Master (Kapasitas Ruangan)
+        if ($position->status !== 'buka' || $position->kuota <= 0) {
+            return redirect()->route('home')->with('error', 'Lowongan ini sedang ditutup.');
         }
 
         return view('peserta.apply', compact('position'));
@@ -96,6 +96,11 @@ class ApplicationController extends Controller
 
                 // Pessimistic Locking pada baris InternshipPosition untuk menjamin akurasi kuota instansi
                 $position = InternshipPosition::where('id', $id)->lockForUpdate()->firstOrFail();
+
+                if ($position->status !== 'buka' || $position->kuota <= 0) {
+                    throw new \RuntimeException('Lowongan ini sedang ditutup dan tidak menerima pendaftaran baru.');
+                }
+
                 $kapasitasMaksimal = $position->kuota;
 
                 $conflictingAppsCount = Application::where('internship_position_id', $id)
@@ -151,6 +156,12 @@ class ApplicationController extends Controller
             }
 
             return redirect()->route('peserta.dashboard')->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            if (Storage::disk('private')->exists($suratPath)) {
+                Storage::disk('private')->delete($suratPath);
+            }
+
+            throw $e;
         }
 
         $successMessage = $status === 'menunggu'
@@ -257,9 +268,14 @@ class ApplicationController extends Controller
             return redirect()->route('peserta.dashboard')->with('error', 'Peringatan: Anda telah mencapai batas maksimal 2 lamaran aktif bersamaan (pending/menunggu/diterima). Batalkan lamaran sebelumnya terlebih dahulu.');
         }
 
+        $alreadyAppliedIds = Application::where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'menunggu', 'diterima'])
+            ->pluck('internship_position_id');
+
         $openPositions = InternshipPosition::with(['instansi', 'requiredMajorCategory'])
             ->where('status', 'buka')
             ->where('kuota', '>', 0)
+            ->when($alreadyAppliedIds->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $alreadyAppliedIds))
             ->get();
 
         $eligiblePositions = $openPositions->filter(fn ($position) => $position->matchesUser($user));
@@ -330,7 +346,21 @@ class ApplicationController extends Controller
                     throw new \RuntimeException('Peringatan: Anda telah mencapai batas maksimal 2 lamaran aktif bersamaan (pending/menunggu/diterima). Batalkan lamaran sebelumnya terlebih dahulu.');
                 }
 
+                $existingApp = Application::where('user_id', $user->id)
+                    ->where('internship_position_id', $selectedPosition->id)
+                    ->whereIn('status', ['pending', 'menunggu', 'diterima'])
+                    ->exists();
+
+                if ($existingApp) {
+                    throw new \RuntimeException('Anda sudah memiliki lamaran aktif pada posisi yang terpilih.');
+                }
+
                 $position = InternshipPosition::where('id', $selectedPosition->id)->lockForUpdate()->firstOrFail();
+
+                if ($position->status !== 'buka' || $position->kuota <= 0) {
+                    throw new \RuntimeException('Posisi terpilih baru saja ditutup. Silakan ajukan penempatan otomatis kembali.');
+                }
+
                 $kapasitasMaksimal = $position->kuota;
 
                 $conflictingAppsCount = Application::where('internship_position_id', $position->id)
@@ -386,6 +416,12 @@ class ApplicationController extends Controller
             }
 
             return redirect()->route('peserta.dashboard')->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            if (Storage::disk('private')->exists($suratPath)) {
+                Storage::disk('private')->delete($suratPath);
+            }
+
+            throw $e;
         }
 
         $msg = $status === 'menunggu'

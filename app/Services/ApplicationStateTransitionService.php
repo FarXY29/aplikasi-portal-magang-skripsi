@@ -97,9 +97,11 @@ class ApplicationStateTransitionService
 
         $actorId = $context['actor_id'] ?? auth()->id();
 
-        $result = DB::transaction(function () use ($application, $fromStatus, $toStatus, $actorId, $context) {
-            // Lock application row for consistency
+        $result = DB::transaction(function () use ($application, $toStatus, $actorId, $context) {
+            // Lock application row and re-validate current persisted state to prevent TOCTOU races
             $app = Application::where('id', $application->id)->lockForUpdate()->firstOrFail();
+            $fromStatus = $this->normalizeStatus($app->status);
+            $this->assertCanTransition($fromStatus, $toStatus, $app->id);
 
             return match ($toStatus) {
                 'diterima' => $this->handleTransitionToDiterima($app, $fromStatus, $actorId, $context),
@@ -296,8 +298,8 @@ class ApplicationStateTransitionService
             $durationDays = Carbon::parse($nextWaiting->tanggal_mulai)
                 ->diffInDays(Carbon::parse($nextWaiting->tanggal_selesai));
 
-            $newStartDate = Carbon::parse($completedApp->tanggal_selesai)->addDay();
-            if ($newStartDate->isPast()) {
+            $newStartDate = Carbon::parse($completedApp->tanggal_selesai)->addDay()->startOfDay();
+            if ($newStartDate->lt(Carbon::today())) {
                 $newStartDate = Carbon::tomorrow();
             }
 

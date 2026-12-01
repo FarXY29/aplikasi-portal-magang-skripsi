@@ -73,12 +73,12 @@ class SettingController extends Controller
     public function updateSettings(Request $request)
     {
         $request->validate([
-            'jam_mulai_masuk' => 'nullable|string|regex:/^\d{1,2}:\d{2}(:\d{2})?$/',
-            'jam_mulai_pulang' => 'nullable|string|regex:/^\d{1,2}:\d{2}(:\d{2})?$/',
-            'latitude' => 'nullable|numeric',
-            'longitude' => 'nullable|numeric',
-            'radius_absen' => 'nullable|integer|min:10|max:10000',
-            'qr_absensi_enabled' => 'nullable|boolean',
+            'jam_mulai_masuk' => ['nullable', 'string', 'regex:/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
+            'jam_mulai_pulang' => ['nullable', 'string', 'regex:/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'radius_absen' => ['nullable', 'integer', 'min:10', 'max:10000'],
+            'qr_absensi_enabled' => ['nullable', 'boolean'],
         ]);
 
         $instansi = Auth::user()->instansi;

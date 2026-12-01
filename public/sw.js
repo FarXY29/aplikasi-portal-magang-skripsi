@@ -1,18 +1,28 @@
 /**
  * Service Worker — Portal Magang Pemerintah Kota Banjarmasin
  *
- * Lightweight, safe offline shell with LRU cache bounds & sensitive path exclusion.
+ * Lightweight, safe offline shell with strict static-asset caching.
+ * Never caches authenticated portals, user PII, or dynamic API/security endpoints.
  */
-const CACHE_NAME = 'portal-magang-v2';
+const CACHE_NAME = 'portal-magang-v3';
 const CORE_ASSETS = [
-  '/',
   '/manifest.json',
   '/images/icon-192.png',
   '/images/icon-512.png',
   '/favicon.ico'
 ];
 
-const MAX_RUNTIME_ENTRIES = 30;
+const STATIC_ASSET_PREFIXES = ['/build/', '/images/'];
+const STATIC_EXACT_PATHS = ['/manifest.json', '/favicon.ico'];
+const MAX_RUNTIME_ENTRIES = 40;
+
+function isStaticAsset(pathname) {
+  if (STATIC_EXACT_PATHS.includes(pathname)) {
+    return true;
+  }
+
+  return STATIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
 
 // Trim cache to prevent memory/storage bloat on client devices
 async function trimCache(cacheName, maxItems) {
@@ -53,42 +63,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache sensitive documents, auth endpoints, or live scanning
-  if (
-    url.pathname.startsWith('/storage-access/') ||
-    url.pathname.startsWith('/scan-qr') ||
-    url.pathname === '/logout'
-  ) {
+  // Dynamic endpoints, authenticated portals, and private documents must always bypass SW cache.
+  if (request.mode === 'navigate' || !isStaticAsset(url.pathname)) {
     return;
   }
 
-  // Navigations: network-first, fall back to cached shell (offline).
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, copy);
-              trimCache(CACHE_NAME, MAX_RUNTIME_ENTRIES);
-            });
-          }
-          return response;
-        })
-        .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match('/'))
-        )
-    );
-    return;
-  }
-
-  // Static assets: stale-while-revalidate.
+  // Versioned/static public assets only: stale-while-revalidate.
   event.respondWith(
     caches.match(request).then((cached) => {
       const fetched = fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(request, copy);

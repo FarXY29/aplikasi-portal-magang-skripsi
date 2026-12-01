@@ -74,7 +74,7 @@ class SendEndingNotifications extends Command
             }
         }
 
-        $this->info("Berhasil mengirim {$count} notifikasi email ke antrean.");
+        $this->info("Berhasil mendispatch {$count} email & notifikasi peringatan magang ke antrean.");
 
         return 0;
     }
