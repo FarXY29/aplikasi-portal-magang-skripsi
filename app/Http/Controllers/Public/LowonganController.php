@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\Certificate;
 use App\Models\Instansi;
 use App\Models\InternshipPosition;
 use App\Models\MajorCategory;
@@ -208,6 +209,7 @@ class LowonganController extends Controller
                 'totalInstansi' => Instansi::count(),
                 'totalLowongan' => InternshipPosition::where('status', 'buka')->count(),
                 'totalAlumni' => Application::where('status', 'selesai')->count(),
+                'totalSertifikat' => Certificate::where('status', 'active')->count(),
                 'globalAnnouncement' => Setting::value('announcement'),
             ];
         });
@@ -217,12 +219,13 @@ class LowonganController extends Controller
         $totalInstansi = $cachedData['totalInstansi'];
         $totalLowongan = $cachedData['totalLowongan'];
         $totalAlumni = $cachedData['totalAlumni'];
+        $totalSertifikat = $cachedData['totalSertifikat'] ?? 0;
         $globalAnnouncement = $cachedData['globalAnnouncement'];
 
         if ($request->ajax() || $request->header('X-Alpine-Fetch') || $request->query('partial') === 'grid') {
             return view('public.welcome._lowongan-grid', compact(
                 'lowongans', 'instansis', 'majorCategories',
-                'totalInstansi', 'totalLowongan', 'totalAlumni',
+                'totalInstansi', 'totalLowongan', 'totalAlumni', 'totalSertifikat',
                 'isPeserta', 'userHasMajor', 'userMajorLabel', 'filterJurusanScope', 'totalMatchingCount',
                 'globalAnnouncement'
             ));
@@ -230,7 +233,7 @@ class LowonganController extends Controller
 
         return view('public.welcome', compact(
             'lowongans', 'instansis', 'majorCategories',
-            'totalInstansi', 'totalLowongan', 'totalAlumni',
+            'totalInstansi', 'totalLowongan', 'totalAlumni', 'totalSertifikat',
             'isPeserta', 'userHasMajor', 'userMajorLabel', 'filterJurusanScope', 'totalMatchingCount',
             'globalAnnouncement'
         ));
