@@ -142,7 +142,7 @@
                         <x-ui.theme-toggle class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-gray-700 text-slate-600 dark:text-gray-300 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-gray-600 dark:hover:text-white transition-all shadow-2xs border border-slate-200 dark:border-gray-600" />
                     </div>
 
-                    <form method="POST" action="{{ route('logout') }}" class="w-full mt-2">
+                    <form method="POST" action="{{ route('logout') }}" data-turbo="false" class="w-full mt-2">
                         @csrf
                         <button type="submit" class="w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-black text-rose-700 bg-rose-50 hover:bg-rose-600 hover:text-white dark:bg-rose-900/30 dark:text-rose-400 dark:hover:bg-rose-600 dark:hover:text-white transition-all duration-200 text-left shadow-2xs border border-rose-200/60 dark:border-rose-900/50">
                             <i class="fas fa-sign-out-alt w-5 text-center"></i> Keluar dari Aplikasi (Logout)

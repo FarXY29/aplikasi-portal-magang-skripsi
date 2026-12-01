@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="view-transition" content="same-origin">
     <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SiMagang Banjarmasin">
+    <link rel="apple-touch-icon" href="{{ asset('images/Banjarmasin_Logo.svg.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>Lacak Status Permohonan Magang - SiMagang Kota Banjarmasin</title>
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -40,47 +48,16 @@
         });
     </script>
 </head>
-<body class="bg-slate-50 dark:bg-gray-900 text-slate-600 dark:text-slate-400 min-h-screen flex flex-col antialiased" 
+<body class="bg-slate-50 dark:bg-gray-900 text-slate-600 dark:text-slate-400 min-h-screen flex flex-col antialiased transition-colors duration-300" 
       x-data="publicTrackingApp()" 
       x-init="initApp()">
 
-    <!-- Header Navigation -->
-    <header class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-gray-800 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="{{ url('/') }}" class="flex items-center gap-3 group focus:outline-none">
-                <div class="bg-teal-700 text-white rounded-xl p-2 shadow-2xs flex items-center justify-center">
-                    <x-ui.application-logo class="w-6 h-6 fill-current text-white" />
-                </div>
-                <div class="flex flex-col">
-                    <span class="text-base font-black text-slate-900 dark:text-white uppercase leading-none font-display">SiMagang</span>
-                    <span class="text-[9px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-widest mt-0.5">Kota Banjarmasin</span>
-                </div>
-            </a>
-
-            <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 transition">
-                    <i class="fas fa-arrow-left text-[10px]"></i> Beranda
-                </a>
-                @auth
-                    <a href="{{ route('dashboard') }}" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold rounded-xl shadow-2xs transition flex items-center gap-1.5">
-                        <i class="fas fa-columns"></i> Dashboard
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold rounded-xl shadow-2xs transition flex items-center gap-1.5">
-                        <i class="fas fa-sign-in-alt"></i> Masuk
-                    </a>
-                @endauth
-                <x-ui.theme-toggle class="p-2 text-slate-400 hover:text-teal-600 dark:text-gray-400 dark:hover:text-white rounded-xl bg-slate-100 dark:bg-gray-800 border border-slate-200/50 dark:border-gray-700/50" />
-            </div>
-        </div>
-    </header>
+    @include('public.welcome._navbar', ['solid' => true])
 
     <!-- Hero & Search Section -->
-    <section class="bg-sasirangan-premium text-white py-12 sm:py-16 relative overflow-hidden">
+    <section class="bg-sasirangan-premium text-white pt-28 pb-12 sm:pt-32 sm:pb-16 md:pt-36 md:pb-20 relative overflow-hidden">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black bg-teal-500/20 text-teal-300 border border-teal-400/30 mb-4">
-                <i class="fas fa-radar text-xs"></i> Pelacakan Mandiri Publik
-            </span>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-teal-200 mb-3">Pelacakan Mandiri Publik</p>
             <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight mb-3 font-display">
                 Lacak Status Permohonan Magang
             </h1>
@@ -96,7 +73,7 @@
                   class="max-w-2xl mx-auto">
                 <div class="bg-white dark:bg-gray-800 p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl shadow-2xl border border-white/20 flex flex-col sm:flex-row gap-2">
                     <div class="relative flex-1 flex items-center">
-                        <i class="fas fa-search absolute left-4 text-slate-400 dark:text-gray-500 text-sm"></i>
+                        <i class="fas fa-search absolute left-4 text-slate-600 dark:text-gray-300 text-sm"></i>
                         <input type="text"
                                name="keyword"
                                x-model="keyword"
@@ -133,17 +110,22 @@
                 <!-- Recent Searches Chips (LocalStorage) -->
                 <template x-if="recentSearches && recentSearches.length > 0">
                     <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-                        <span class="text-teal-200/80 font-bold flex items-center gap-1.5 text-[11px]">
-                            <i class="fas fa-history text-[10px]"></i> Riwayat:
+                        <span class="text-teal-100 font-bold flex items-center gap-1.5 text-xs">
+                            <i class="fas fa-history text-[11px]"></i> Riwayat:
                         </span>
                         <template x-for="item in recentSearches" :key="item">
-                            <div class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white px-2.5 py-1 rounded-lg border border-white/20 transition cursor-pointer font-mono font-bold text-[11px] shadow-2xs">
-                                <span @click="useRecentSearch(item)" x-text="item"></span>
-                                <button type="button" @click.stop="removeRecentSearch(item)" class="text-teal-200 hover:text-white ml-1" title="Hapus">
-                                    <i class="fas fa-times text-[9px]"></i>
+                            <div class="inline-flex items-center bg-slate-800/80 border border-white/25 rounded-xl overflow-hidden shadow-2xs">
+                                <button type="button" @click="useRecentSearch(item)" class="min-h-[44px] px-3 py-2 text-white hover:bg-slate-700/80 transition font-mono font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300" x-text="item"></button>
+                                <button type="button" @click.stop="removeRecentSearch(item)" aria-label="Hapus riwayat" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-teal-100 hover:text-white hover:bg-slate-700/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300" title="Hapus">
+                                    <i class="fas fa-times text-xs"></i>
                                 </button>
                             </div>
                         </template>
+                        <button type="button" @click="clearRecentSearches()" class="min-h-[44px] px-3 text-teal-100 hover:text-white text-xs underline font-semibold cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300">
+                            Hapus Riwayat
+                        </button>
+                    </div>
+                </template>
                         <button type="button" @click="clearRecentSearches()" class="text-teal-200 hover:text-white text-[10px] underline ml-1 font-semibold cursor-pointer">
                             Hapus Riwayat
                         </button>
@@ -184,7 +166,7 @@
                     <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                         <i class="fas fa-list-check text-teal-700 dark:text-teal-400"></i> Hasil Pelacakan Permohonan
                     </h2>
-                    <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+                    <p class="text-xs text-slate-600 dark:text-gray-300 mt-0.5">
                         Menampilkan hasil pencarian untuk kata kunci: <strong class="text-slate-800 dark:text-gray-200" x-text="'&quot;' + keyword + '&quot;'"></strong>
                     </p>
                 </div>
@@ -210,7 +192,7 @@
                                 </span>
                             </template>
                         </div>
-                        <span class="text-xs text-slate-400 dark:text-gray-500 font-semibold">
+                        <span class="text-xs text-slate-600 dark:text-gray-300 font-semibold">
                             Tgl Pengajuan: <strong class="text-slate-700 dark:text-gray-300" x-text="app.tgl_daftar + ' WITA'"></strong>
                         </span>
                     </div>
@@ -218,20 +200,20 @@
                     <!-- Target & Applicant Info -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 dark:bg-gray-900/60 p-5 rounded-2xl border border-slate-200/70 dark:border-gray-700">
                         <div>
-                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-gray-500 mb-1">Instansi Tujuan</p>
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-gray-300 mb-1">Instansi Tujuan</p>
                             <h3 class="text-base font-black text-slate-900 dark:text-white leading-tight" x-text="app.instansi"></h3>
                             <p class="text-xs font-bold text-teal-700 dark:text-teal-400 mt-1" x-text="'Posisi: ' + app.posisi"></p>
                         </div>
                         <div>
-                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-gray-500 mb-1">Data Pelamar (Tersensor)</p>
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-gray-300 mb-1">Data Pelamar (Tersensor)</p>
                             <h4 class="text-sm font-bold text-slate-800 dark:text-gray-200" x-text="app.nama_pemohon"></h4>
-                            <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5" x-text="app.asal_instansi + ' • ' + app.jurusan"></p>
+                            <p class="text-xs text-slate-600 dark:text-gray-300 mt-0.5" x-text="app.asal_instansi + ' • ' + app.jurusan"></p>
                         </div>
                     </div>
 
                     <!-- Timeline Progress Stepper -->
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-4 flex items-center gap-1.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-gray-300 mb-4 flex items-center gap-1.5">
                             <i class="fas fa-route text-teal-700 dark:text-teal-400"></i> Tahapan Permohonan
                         </h4>
 
@@ -244,31 +226,34 @@
                                     </div>
                                     <div>
                                         <h5 class="text-xs font-black text-emerald-900 dark:text-emerald-300">1. Pengajuan Berkas</h5>
-                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 font-medium">Terkirim ke sistem</p>
+                                        <p class="text-[11px] text-slate-600 dark:text-gray-300 font-medium">Terkirim ke sistem</p>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Stage 2 -->
                             <div class="p-4 rounded-2xl border transition"
-                                 :class="app.status === 'ditolak' ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50' : (app.status === 'menunggu' ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50' : (app.status_step >= 2 ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-gray-900 border-slate-200 dark:border-gray-800'))">
+                                 :class="app.status === 'dibatalkan' ? 'bg-slate-100/80 dark:bg-gray-900 border-slate-200 dark:border-gray-700' : (app.status === 'ditolak' ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50' : (app.status === 'menunggu' ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50' : (app.status_step >= 2 ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-gray-900 border-slate-200 dark:border-gray-800')))">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs"
-                                         :class="app.status === 'ditolak' ? 'bg-rose-600 text-white' : (app.status === 'menunggu' ? 'bg-amber-600 text-white' : (app.status_step > 2 ? 'bg-emerald-600 text-white' : 'bg-teal-600 text-white'))">
+                                         :class="app.status === 'dibatalkan' ? 'bg-slate-500 text-white' : (app.status === 'ditolak' ? 'bg-rose-600 text-white' : (app.status === 'menunggu' ? 'bg-amber-600 text-white' : (app.status_step > 2 ? 'bg-emerald-600 text-white' : 'bg-teal-600 text-white')))">
+                                        <template x-if="app.status === 'dibatalkan'">
+                                            <i class="fas fa-ban text-xs"></i>
+                                        </template>
                                         <template x-if="app.status === 'ditolak'">
                                             <i class="fas fa-times text-xs"></i>
                                         </template>
-                                        <template x-if="app.status !== 'ditolak' && app.status_step > 2">
+                                        <template x-if="app.status !== 'ditolak' && app.status !== 'dibatalkan' && app.status_step > 2">
                                             <i class="fas fa-check text-xs"></i>
                                         </template>
-                                        <template x-if="app.status !== 'ditolak' && app.status_step <= 2">
+                                        <template x-if="app.status !== 'ditolak' && app.status !== 'dibatalkan' && app.status_step <= 2">
                                             <i class="fas fa-spinner fa-spin text-xs"></i>
                                         </template>
                                     </div>
                                     <div>
                                         <h5 class="text-xs font-black text-slate-900 dark:text-gray-100">2. Verifikasi Instansi</h5>
-                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 font-medium"
-                                           x-text="app.status === 'pending' ? 'Sedang Ditinjau' : (app.status === 'menunggu' ? 'Daftar Tunggu' : 'Selesai Diverifikasi')"></p>
+                                        <p class="text-[11px] text-slate-600 dark:text-gray-300 font-medium"
+                                           x-text="app.status === 'dibatalkan' ? 'Dibatalkan' : (app.status === 'pending' ? 'Sedang Ditinjau' : (app.status === 'menunggu' ? 'Daftar Tunggu' : (app.status_step > 2 ? 'Selesai Diverifikasi' : 'Menunggu')))"></p>
                                     </div>
                                 </div>
                             </div>
@@ -288,7 +273,7 @@
                                     </div>
                                     <div>
                                         <h5 class="text-xs font-black text-slate-900 dark:text-gray-100">3. Keputusan Seleksi</h5>
-                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 font-medium" x-text="app.status_label"></p>
+                                        <p class="text-[11px] text-slate-600 dark:text-gray-300 font-medium" x-text="app.status_label"></p>
                                     </div>
                                 </div>
                             </div>
@@ -332,7 +317,7 @@
                     <i class="fas fa-search-minus"></i>
                 </div>
                 <h3 class="text-lg font-black text-slate-900 dark:text-white mb-2">Permohonan Tidak Ditemukan</h3>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-gray-400 max-w-md mx-auto mb-6">
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-gray-300 max-w-md mx-auto mb-6">
                     Tidak ditemukan permohonan magang dengan kata kunci <strong class="text-slate-800 dark:text-gray-200" x-text="'&quot;' + keyword + '&quot;'"></strong>. Pastikan Nomor Registrasi atau Token Verifikasi pendaftaran Anda sudah benar.
                 </p>
                 <button type="button" @click="keyword = ''; results = []; searched = false;" class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-slate-800 dark:text-white rounded-xl text-xs font-bold transition">
@@ -348,7 +333,7 @@
                     <i class="fas fa-barcode"></i>
                 </div>
                 <h3 class="text-sm font-black text-slate-900 dark:text-white">Nomor Registrasi Unik</h3>
-                <p class="text-xs text-slate-500 dark:text-gray-400 leading-relaxed font-medium">
+                <p class="text-xs text-slate-600 dark:text-gray-300 leading-relaxed font-medium">
                     Gunakan kode registrasi unik (format: <code>REG-YYYYMM-XXXXX</code>) yang tertera saat pendaftaran permohonan magang.
                 </p>
             </div>
@@ -358,7 +343,7 @@
                     <i class="fas fa-shield-alt"></i>
                 </div>
                 <h3 class="text-sm font-black text-slate-900 dark:text-white">Privasi Terjaga</h3>
-                <p class="text-xs text-slate-500 dark:text-gray-400 leading-relaxed font-medium">
+                <p class="text-xs text-slate-600 dark:text-gray-300 leading-relaxed font-medium">
                     Data identitas pribadi Anda disamarkan secara otomatis di portal publik untuk menjamin keamanan dan privasi.
                 </p>
             </div>
@@ -368,17 +353,14 @@
                     <i class="fas fa-bolt"></i>
                 </div>
                 <h3 class="text-sm font-black text-slate-900 dark:text-white">Informasi Real-Time</h3>
-                <p class="text-xs text-slate-500 dark:text-gray-400 leading-relaxed font-medium">
+                <p class="text-xs text-slate-600 dark:text-gray-300 leading-relaxed font-medium">
                     Status verifikasi berkas dan penerimaan diperbarui secara langsung saat Admin Instansi memproses lamaran Anda.
                 </p>
             </div>
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-white dark:bg-gray-900 border-t border-slate-200/80 dark:border-gray-800 py-6 text-center text-xs text-slate-400 dark:text-gray-500">
-        <p>&copy; {{ date('Y') }} Pemerintah Kota Banjarmasin &bull; Portal Magang & Riset Terpadu</p>
-    </footer>
+    @include('public.welcome._footer')
 
     <script>
     function publicTrackingApp() {

@@ -372,7 +372,7 @@
                                                     $fotoTitle = 'Dokumentasi Logbook - ' . \Carbon\Carbon::parse($log->tanggal)->translatedFormat('d F Y') . ' (' . $app->user->name . ')';
                                                 @endphp
                                                 <div class="relative group rounded-2xl overflow-hidden shadow-xs border border-gray-200 dark:border-gray-700 cursor-pointer" onclick="openImageModal('{{ $fotoUrl }}', '{{ addslashes($fotoTitle) }}')">
-                                                    <img src="{{ $fotoUrl }}" class="w-full h-48 object-cover transition transform group-hover:scale-105 duration-500" alt="Dokumentasi Kegiatan">
+                                                    <img src="{{ $fotoUrl }}" loading="lazy" decoding="async" class="w-full h-48 object-cover transition transform group-hover:scale-105 duration-500" alt="Dokumentasi Kegiatan">
                                                     <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
                                                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 text-white text-xs font-bold backdrop-blur-sm opacity-0 group-hover:opacity-100 transition duration-200 drop-shadow">
                                                             <i class="fas fa-search-plus text-xs"></i> Perbesar Foto

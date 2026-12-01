@@ -65,7 +65,7 @@
                         <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-2">Scan Tanda Tangan (PNG Transparan)</label>
                         
                         <div class="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl bg-gray-50 dark:bg-gray-900 h-36 flex items-center justify-center mb-3 relative overflow-hidden group">
-                            <img id="preview-ttd" src="{{ $instansi->ttd_kepala ? asset('storage/' . $instansi->ttd_kepala) : '' }}" class="h-24 object-contain z-10 {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
+                            <img id="preview-ttd" src="{{ $instansi->ttd_kepala ? route('storage.access', ['type' => 'signature', 'filename' => basename($instansi->ttd_kepala)]) : '' }}" class="h-24 object-contain z-10 {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
                             
                             <div id="no-ttd-text" class="text-center text-gray-400 dark:text-gray-500 {{ $instansi->ttd_kepala ? 'hidden' : '' }}">
                                 <i class="fas fa-image text-2xl mb-1"></i>
@@ -114,7 +114,7 @@
                 </div>
                 
                 <div class="h-32 sm:h-36 flex items-center justify-start my-3 relative">
-                    <img id="doc-preview-ttd" src="{{ $instansi->ttd_kepala ? asset('storage/' . $instansi->ttd_kepala) : '' }}" class="h-28 sm:h-32 object-contain {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
+                    <img id="doc-preview-ttd" src="{{ $instansi->ttd_kepala ? route('storage.access', ['type' => 'signature', 'filename' => basename($instansi->ttd_kepala)]) : '' }}" class="h-28 sm:h-32 object-contain {{ $instansi->ttd_kepala ? '' : 'hidden' }}">
                     <div id="doc-no-ttd" class="w-full h-full border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800/60 flex items-center justify-center text-sm text-gray-400 dark:text-gray-500 italic rounded-2xl {{ $instansi->ttd_kepala ? 'hidden' : '' }}">
                         Area Tanda Tangan
                     </div>

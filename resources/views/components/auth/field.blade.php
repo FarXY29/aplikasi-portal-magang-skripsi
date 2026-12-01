@@ -18,9 +18,13 @@
     $hasError = $errorBag && $errorBag->has($name);
     $inputId = $id ?? $name;
     $isPassword = $type === 'password';
+    $describedBy = [];
+    if ($hasError) $describedBy[] = $inputId . '-error';
+    if ($hint) $describedBy[] = $inputId . '-hint';
+    $describedByStr = implode(' ', $describedBy);
 @endphp
 
-<div @if($isPassword) x-data="{ show: false }" @endif class="w-full">
+<div @if($isPassword) x-data="{ show: false }" @endif class="auth-field-group w-full">
     @if ($label)
         <label for="{{ $inputId }}" class="auth-label">{{ $label }}</label>
     @endif
@@ -41,6 +45,8 @@
             @if ($required) required @endif
             @if ($autofocus) autofocus @endif
             @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
+            @if ($describedByStr) aria-describedby="{{ $describedByStr }}" @endif
+            aria-invalid="{{ $hasError ? 'true' : 'false' }}"
             {{ $attributes->merge(['class' => 'auth-input' . ($icon ? ' !pl-11' : '') . ($isPassword ? ' !pr-11' : '') . ($hasError ? ' !border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20' : '')]) }}
         >
 
@@ -58,10 +64,12 @@
     </div>
 
     @if ($hint)
-        <p class="mt-1.5 ml-1 text-xs text-gray-500 dark:text-gray-400 font-medium">{{ $hint }}</p>
+        <p id="{{ $inputId }}-hint" class="mt-1.5 ml-1 text-xs text-gray-500 dark:text-gray-400 font-medium">{{ $hint }}</p>
     @endif
 
     @if ($hasError)
-        <x-ui.input-error :messages="$errorBag->get($name)" class="mt-1.5 ml-1" />
+        <div id="{{ $inputId }}-error">
+            <x-ui.input-error :messages="$errorBag->get($name)" class="mt-1.5 ml-1" />
+        </div>
     @endif
 </div>

@@ -28,11 +28,15 @@ export function loadLeaflet() {
             const L = leafletMod.default || leafletMod;
             if (L.Icon && L.Icon.Default) {
                 delete L.Icon.Default.prototype._getIconUrl;
+                L.Icon.Default.imagePath = '';
                 L.Icon.Default.mergeOptions({
                     iconUrl: iconUrl.default || iconUrl,
                     iconRetinaUrl: icon2xUrl.default || icon2xUrl,
                     shadowUrl: shadowUrl.default || shadowUrl,
                 });
+                if (L.Marker && L.Marker.prototype && L.Marker.prototype.options) {
+                    L.Marker.prototype.options.icon = new L.Icon.Default();
+                }
             }
             window.L = L;
             return L;
@@ -72,9 +76,18 @@ export function loadPdfjs() {
     return pdfjsPromise;
 }
 
+let richTextPromise = null;
+export function loadRichText() {
+    if (!richTextPromise) {
+        richTextPromise = import('./rich-text-editor');
+    }
+    return richTextPromise;
+}
+
 window.SimagangVendor = {
     chart: loadChart,
     leaflet: loadLeaflet,
     html5Qrcode: loadHtml5Qrcode,
     pdfjs: loadPdfjs,
+    richText: loadRichText,
 };

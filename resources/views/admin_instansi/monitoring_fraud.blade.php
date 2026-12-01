@@ -130,9 +130,10 @@
                 </div>
 
                 {{-- Attempts Table --}}
-                <div class="overflow-x-auto">
+                <div tabindex="0" role="region" aria-labelledby="fraud-table-caption" class="overflow-x-auto focus:outline-none focus:ring-1 focus:ring-teal-500/50">
                     <table class="w-full divide-y divide-gray-100 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-900">
+                        <caption id="fraud-table-caption" class="sr-only">Daftar Percobaan Presensi Mencurigakan</caption>
+                        <thead class="bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur-xs sticky top-0 z-10 shadow-xs">
                             <tr>
                                 <th class="px-6 py-4 text-left text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">Peserta</th>
                                 <th class="px-6 py-4 text-center text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tipe</th>

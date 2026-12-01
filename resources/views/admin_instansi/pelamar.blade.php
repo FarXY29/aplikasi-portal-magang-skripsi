@@ -87,9 +87,10 @@
             @endif
 
             <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-                <div class="overflow-x-auto">
+                <div tabindex="0" role="region" aria-labelledby="applicant-table-caption" class="overflow-x-auto focus:outline-none focus:ring-1 focus:ring-teal-500/50">
                     <table class="w-full divide-y divide-gray-100 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-900">
+                        <caption id="applicant-table-caption" class="sr-only">Daftar Pelamar Magang</caption>
+                        <thead class="bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur-xs sticky top-0 z-10 shadow-xs">
                             <tr>
                                 <th scope="col" class="px-5 py-3.5 text-left text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">Profil Peserta</th>
                                 <th scope="col" class="px-5 py-3.5 text-left text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-wider">Periode & Posisi</th>

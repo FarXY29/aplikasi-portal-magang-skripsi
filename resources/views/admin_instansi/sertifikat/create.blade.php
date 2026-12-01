@@ -25,8 +25,8 @@
                     {{-- Profil Peserta --}}
                     <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xs border border-gray-100 dark:border-gray-700 p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
                         <div class="flex-shrink-0">
-                            @if($app->user->profile_photo_path)
-                                <img src="{{ Storage::url($app->user->profile_photo_path) }}" class="w-24 h-24 rounded-full object-cover border-4 border-teal-50 dark:border-teal-950/60 shadow-xs">
+                            @if($app->user->photo)
+                                <img src="{{ asset('storage/' . $app->user->photo) }}" alt="{{ $app->user->name }}" class="w-24 h-24 rounded-full object-cover border-4 border-teal-50 dark:border-teal-950/60 shadow-xs">
                             @else
                                 <div class="w-24 h-24 rounded-full bg-teal-50 dark:bg-teal-950/60 flex items-center justify-center text-teal-600 dark:text-teal-300 text-3xl font-black border-4 border-teal-100 dark:border-teal-900/60 shadow-xs">
                                     {{ strtoupper(substr($app->user->name, 0, 1)) }}

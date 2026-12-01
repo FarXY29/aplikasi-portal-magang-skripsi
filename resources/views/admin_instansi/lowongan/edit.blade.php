@@ -232,7 +232,7 @@
 
     <script>
         // Double Submit Prevention + Auto-focus first error.
-        // (Init CKEditor ditangani oleh <x-ui.rich-text-editor />.)
+        // (Init rich-text editor ditangani oleh komponen rich-text-editor.)
         document.addEventListener("turbo:load", function() {
             // Double Submit Prevention
             const form = document.querySelector('#lowongan-form');

@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :public-navigation="true">
     @php
         $cleanDinas = trim(str_ireplace(['dinas', 'badan', 'kantor', 'bagian', 'sekretariat'], '', $position->instansi->nama_dinas ?? ''));
         $initials = strtoupper(substr($cleanDinas, 0, 2));
@@ -8,19 +8,38 @@
         $reqLabel = $position->requiredMajorCategory?->name ?? $position->required_major ?? 'Semua Jurusan';
     @endphp
 
-    <div class="w-full max-w-4xl mx-auto py-6 pb-28 md:pb-8 px-4 sm:px-6" x-data="{ copied: false }">
+    <div class="w-full max-w-4xl mx-auto py-6 pb-28 md:pb-8 px-4 sm:px-6" x-data="{
+        copied: false,
+        shareMeta: @js([
+            'title' => $position->judul_posisi . ' - ' . ($position->instansi?->nama_dinas ?? 'Pemerintah Kota Banjarmasin'),
+            'text' => 'Lowongan Magang: ' . $position->judul_posisi . ' di ' . ($position->instansi?->nama_dinas ?? 'Pemerintah Kota Banjarmasin'),
+        ]),
+        sharePosition() {
+            const url = window.location.href;
+            if (navigator.share) {
+                navigator.share({ ...this.shareMeta, url }).catch(() => {});
+                return;
+            }
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    this.copied = true;
+                    setTimeout(() => { this.copied = false; }, 2500);
+                }).catch(() => {});
+            }
+        }
+    }">
         <!-- Breadcrumb / Back button & Share -->
         <div class="mb-6 flex items-center justify-between gap-3">
-            <a href="{{ route('home') }}#lowongan" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-4 py-2 rounded-xl border border-teal-200 dark:border-teal-800/60 transition shadow-2xs">
+            <a href="{{ route('home') }}#lowongan" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-teal-700 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 bg-teal-50 dark:bg-teal-950/60 min-h-[44px] px-4 py-2.5 rounded-xl border border-teal-200 dark:border-teal-800/60 transition shadow-2xs">
                 <i class="fas fa-arrow-left text-xs"></i>
                 <span>Kembali ke Daftar Lowongan</span>
             </a>
 
-            <button @click="if (navigator.share) { navigator.share({ title: '{{ addslashes($position->judul_posisi) }} - {{ addslashes($position->instansi->nama_dinas ?? 'Pemerintah Kota Banjarmasin') }}', text: 'Lowongan Magang: {{ addslashes($position->judul_posisi) }} di {{ addslashes($position->instansi->nama_dinas ?? 'Pemerintah Kota Banjarmasin') }}', url: window.location.href }); } else { navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2500); }"
+            <button @click="sharePosition()"
                     type="button"
-                    class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 bg-white dark:bg-gray-800 px-4 py-2 rounded-xl border border-slate-200 dark:border-gray-700 transition shadow-2xs cursor-pointer"
+                    class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 bg-white dark:bg-gray-800 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-700 transition shadow-2xs cursor-pointer"
                     title="Bagikan lowongan ini">
-                <i :class="copied ? 'fas fa-check text-emerald-500' : 'fas fa-share-nodes text-teal-600 dark:text-teal-400'"></i>
+                <i :class="copied ? 'fas fa-check text-emerald-500' : 'fas fa-share-nodes text-teal-700 dark:text-teal-400'"></i>
                 <span x-text="copied ? 'Tersalin!' : 'Bagikan'">Bagikan</span>
             </button>
         </div>
@@ -55,19 +74,19 @@
 
                             @if($isOpen && $position->kuota < 3)
                                 <span class="inline-flex items-center gap-1 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60 text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider">
-                                    🔥 Sisa {{ $position->kuota }} Kursi
+                                    <i class="fas fa-circle-exclamation text-[9px]"></i> Sisa {{ $position->kuota }} Kursi
                                 </span>
                             @endif
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-gray-100 leading-tight">
                             {{ $position->judul_posisi }}
                         </h1>
-                        <p class="text-sm font-bold text-teal-600 dark:text-teal-400 flex items-center gap-2">
+                        <p class="text-sm font-bold text-teal-700 dark:text-teal-400 flex items-center gap-2">
                             <i class="fas fa-building text-xs"></i>
                             <span>{{ $position->instansi->nama_dinas ?? 'Instansi Tidak Diketahui' }}</span>
                         </p>
                         @if(!empty($position->instansi->alamat))
-                            <p class="text-xs text-slate-500 dark:text-gray-400 flex items-start gap-2 pt-1 leading-relaxed font-medium">
+                            <p class="text-xs text-slate-600 dark:text-gray-300 flex items-start gap-2 pt-1 leading-relaxed font-medium">
                                 <i class="fas fa-map-marker-alt text-rose-500 shrink-0 mt-0.5"></i>
                                 <span>{{ $position->instansi->alamat }}</span>
                             </p>
@@ -79,31 +98,31 @@
             <!-- Quick Info Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-6 sm:p-8 bg-white dark:bg-gray-800 border-b border-slate-100 dark:border-gray-700/60">
                 <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
-                    <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Kapasitas Kursi</span>
+                    <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Kapasitas Kursi</span>
                     <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-100 mt-1.5 flex items-center gap-1.5">
-                        <i class="fas fa-users text-teal-600 dark:text-teal-400 text-xs"></i>
+                        <i class="fas fa-users text-teal-700 dark:text-teal-400 text-xs"></i>
                         <span>{{ $position->kuota }} Posisi</span>
                     </span>
                 </div>
 
                 <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
-                    <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Kualifikasi</span>
+                    <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Kualifikasi</span>
                     <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-100 mt-1.5 truncate flex items-center gap-1.5" title="{{ $reqLabel }}">
-                        <i class="fas fa-graduation-cap text-teal-600 dark:text-teal-400 text-xs"></i>
+                        <i class="fas fa-graduation-cap text-teal-700 dark:text-teal-400 text-xs"></i>
                         <span class="truncate">{{ $reqLabel }}</span>
                     </span>
                 </div>
 
                 <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
-                    <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Batas Pendaftaran</span>
+                    <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Batas Pendaftaran</span>
                     <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-100 mt-1.5 flex items-center gap-1.5 truncate" title="{{ $position->batas_daftar ? \Carbon\Carbon::parse($position->batas_daftar)->translatedFormat('d F Y') : 'Ditentukan Admin' }}">
-                        <i class="fas fa-calendar-alt text-teal-600 dark:text-teal-400 text-xs"></i>
+                        <i class="fas fa-calendar-alt text-teal-700 dark:text-teal-400 text-xs"></i>
                         <span class="truncate">{{ $position->batas_daftar ? \Carbon\Carbon::parse($position->batas_daftar)->translatedFormat('d M Y') : 'Ditentukan Admin' }}</span>
                     </span>
                 </div>
 
                 <div class="bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700/80 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
-                    <span class="text-[9px] font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest">Status Lowongan</span>
+                    <span class="text-[9px] font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-widest">Status Lowongan</span>
                     <span class="text-xs sm:text-sm font-bold {{ $isOpen ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }} mt-1.5 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full {{ $isOpen ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
                         {{ $isOpen ? 'Buka' : 'Tutup' }}
@@ -147,7 +166,7 @@
                 <!-- Deskripsi Pekerjaan -->
                 <div class="space-y-3">
                     <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-gray-100 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fas fa-file-lines text-teal-600 dark:text-teal-400"></i> Deskripsi Pekerjaan
+                        <i class="fas fa-file-lines text-teal-700 dark:text-teal-400"></i> Deskripsi Pekerjaan
                     </h3>
                     <div class="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-gray-300 bg-slate-50 dark:bg-gray-900/50 p-6 rounded-2xl border border-slate-100 dark:border-gray-700/70 text-xs sm:text-sm font-medium leading-relaxed">
                         {!! $position->deskripsi ? (str_contains($position->deskripsi, '<') ? \App\Services\HtmlSanitizer::clean($position->deskripsi) : nl2br(e($position->deskripsi))) : '<p>Tidak ada rincian deskripsi pekerjaan.</p>' !!}
@@ -158,7 +177,7 @@
                 @if(!empty($position->persyaratan))
                     <div class="space-y-3">
                         <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-gray-100 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fas fa-list-check text-teal-600 dark:text-teal-400"></i> Persyaratan Khusus
+                            <i class="fas fa-list-check text-teal-700 dark:text-teal-400"></i> Persyaratan Khusus
                         </h3>
                         <div class="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-gray-300 bg-slate-50 dark:bg-gray-900/50 p-6 rounded-2xl border border-slate-100 dark:border-gray-700/70 text-xs sm:text-sm font-medium leading-relaxed">
                             {!! str_contains($position->persyaratan, '<') ? \App\Services\HtmlSanitizer::clean($position->persyaratan) : nl2br(e($position->persyaratan)) !!}
@@ -170,45 +189,45 @@
                 @if($position->instansi)
                     <div class="space-y-3">
                         <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-gray-100 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fas fa-building-circle-check text-teal-600 dark:text-teal-400"></i> Informasi Kantor & Penempatan
+                            <i class="fas fa-building-circle-check text-teal-700 dark:text-teal-400"></i> Informasi Kantor & Penempatan
                         </h3>
 
                         <div class="bg-slate-50 dark:bg-gray-900/50 border border-slate-200/80 dark:border-gray-700/70 rounded-2xl p-5 space-y-4 text-xs sm:text-sm">
                             @if(!empty($position->instansi->nama_pejabat))
                                 <div class="flex items-start gap-3">
-                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5 border border-teal-200 dark:border-teal-800/60">
+                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5 border border-teal-200 dark:border-teal-800/60">
                                         <i class="fas fa-user-tie text-xs"></i>
                                     </div>
                                     <div>
-                                        <span class="block text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Pejabat Penanggung Jawab</span>
+                                        <span class="block text-[10px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider">Pejabat Penanggung Jawab</span>
                                         <span class="font-bold text-slate-800 dark:text-gray-200">{{ $position->instansi->nama_pejabat }}</span>
-                                        <span class="block text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">{{ $position->instansi->jabatan_pejabat }} (NIP: {{ $position->instansi->nip_pejabat }})</span>
+                                        <span class="block text-[11px] text-slate-600 dark:text-gray-300 mt-0.5">{{ $position->instansi->jabatan_pejabat }} (NIP: {{ $position->instansi->nip_pejabat }})</span>
                                     </div>
                                 </div>
                             @endif
 
                             @if(!empty($position->instansi->jam_mulai_masuk) && !empty($position->instansi->jam_mulai_pulang))
                                 <div class="flex items-start gap-3 border-t border-slate-100 dark:border-gray-800 pt-3">
-                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5 border border-teal-200 dark:border-teal-800/60">
+                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5 border border-teal-200 dark:border-teal-800/60">
                                         <i class="fas fa-clock text-xs"></i>
                                     </div>
                                     <div>
-                                        <span class="block text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Jam Absensi Kerja Dinas</span>
+                                        <span class="block text-[10px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider">Jam Absensi Kerja Dinas</span>
                                         <span class="font-bold text-slate-800 dark:text-gray-200 font-mono">{{ substr($position->instansi->jam_mulai_masuk, 0, 5) }} s/d {{ substr($position->instansi->jam_mulai_pulang, 0, 5) }} WITA</span>
-                                        <span class="block text-[10px] text-slate-400 dark:text-gray-500 mt-0.5 font-medium">Wajib absen masuk dan pulang tepat waktu sesuai radius jangkauan dinas.</span>
+                                        <span class="block text-[10px] text-slate-600 dark:text-gray-300 mt-0.5 font-medium">Wajib absen masuk dan pulang tepat waktu sesuai radius jangkauan dinas.</span>
                                     </div>
                                 </div>
                             @endif
 
                             @if(!empty($position->instansi->latitude) && !empty($position->instansi->longitude))
                                 <div class="flex items-start gap-3 border-t border-slate-100 dark:border-gray-800 pt-3">
-                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5 border border-teal-200 dark:border-teal-800/60">
+                                    <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5 border border-teal-200 dark:border-teal-800/60">
                                         <i class="fas fa-map-marked-alt text-xs"></i>
                                     </div>
                                     <div class="flex-grow">
-                                        <span class="block text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Titik Koordinat Absensi</span>
+                                        <span class="block text-[10px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider">Titik Koordinat Absensi</span>
                                         <span class="text-slate-800 dark:text-gray-200 block font-bold text-xs mt-0.5">Radius: {{ $position->instansi->radius_absen ?? '100' }} meter dari kantor</span>
-                                        <a href="https://www.google.com/maps/search/?api=1&query={{ $position->instansi->latitude }},{{ $position->instansi->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-teal-600 dark:text-teal-400 font-bold hover:underline mt-2 text-xs">
+                                        <a href="https://www.google.com/maps/search/?api=1&query={{ $position->instansi->latitude }},{{ $position->instansi->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-teal-700 dark:text-teal-400 font-bold hover:underline mt-2 text-xs">
                                             <span>Buka Google Maps</span>
                                             <i class="fas fa-external-link-alt text-[10px]"></i>
                                         </a>
@@ -230,34 +249,34 @@
                     @if($isPeserta)
                         @if($isOpen)
                             @if($isMatch)
-                                <a href="{{ route('peserta.daftar.form', $position->id) }}" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
+                                <a href="{{ route('peserta.daftar.form', $position->id) }}" class="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
                                     <span>Ajukan Lamaran</span>
                                     <i class="fas fa-arrow-right text-xs"></i>
                                 </a>
                             @else
-                                <button disabled title="Kualifikasi yang dibutuhkan: {{ $reqLabel }}" class="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-5 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                <button disabled title="Kualifikasi yang dibutuhkan: {{ $reqLabel }}" class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-5 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider flex items-center gap-1.5">
                                     <i class="fas fa-lock text-xs"></i>
                                     <span>Syarat Tidak Sesuai (Khusus: {{ Str::limit($reqLabel, 24) }})</span>
                                 </button>
                             @endif
                         @else
-                            <button disabled class="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-6 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
+                            <button disabled class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-6 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
                                 Lowongan Ditutup
                             </button>
                         @endif
-                    @elseif(auth()->user()->hasPortalRole(['admin_kota', 'admin_instansi']))
-                        <button disabled class="px-5 py-3 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-xl font-bold text-xs uppercase tracking-wider">
-                            Pratinjau Admin
+                    @else
+                        <button disabled class="px-5 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-xl font-bold text-xs uppercase tracking-wider">
+                            Pratinjau Portal
                         </button>
                     @endif
                 @else
                     @if($isOpen)
-                        <a href="{{ route('peserta.daftar.form', $position->id) }}" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
+                        <a href="{{ route('peserta.daftar.form', $position->id) }}" class="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-xl font-black shadow-md transition text-xs uppercase tracking-wider flex items-center gap-2 active:scale-95">
                             <span>Masuk & Lamar</span>
                             <i class="fas fa-arrow-right text-xs"></i>
                         </a>
                     @else
-                        <button disabled class="bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-6 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
+                        <button disabled class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-6 py-3 rounded-xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
                             Lowongan Ditutup
                         </button>
                     @endif
@@ -266,7 +285,7 @@
         </div>
 
         <!-- Mobile Sticky Bottom Action Bar -->
-        <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-gray-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl flex items-center justify-between gap-3">
+        <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-gray-900 border-t border-slate-200/80 dark:border-gray-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl flex items-center justify-between gap-3">
             <a href="{{ route('home') }}#lowongan" class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0 active:scale-95 transition" title="Kembali">
                 <i class="fas fa-arrow-left text-sm"></i>
             </a>
@@ -276,34 +295,34 @@
                     @if($isPeserta)
                         @if($isOpen)
                             @if($isMatch)
-                                <a href="{{ route('peserta.daftar.form', $position->id) }}" class="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 px-5 rounded-2xl font-black shadow-lg shadow-teal-600/30 transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
+                                <a href="{{ route('peserta.daftar.form', $position->id) }}" class="w-full bg-teal-700 hover:bg-teal-800 text-white h-12 px-5 rounded-2xl font-black shadow-lg shadow-teal-600/30 transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
                                     <span>Ajukan Lamaran</span>
                                     <i class="fas fa-arrow-right text-xs"></i>
                                 </a>
                             @else
-                                <button disabled title="Kualifikasi yang dibutuhkan: {{ $reqLabel }}" class="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 h-12 px-4 rounded-2xl font-bold cursor-not-allowed text-xs uppercase tracking-wider flex items-center justify-center gap-1.5">
+                                <button disabled title="Kualifikasi yang dibutuhkan: {{ $reqLabel }}" class="w-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 h-12 px-4 rounded-2xl font-bold cursor-not-allowed text-xs uppercase tracking-wider flex items-center justify-center gap-1.5">
                                     <i class="fas fa-lock text-xs"></i>
                                     <span class="truncate">Syarat Tidak Sesuai ({{ Str::limit($reqLabel, 20) }})</span>
                                 </button>
                             @endif
                         @else
-                            <button disabled class="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 h-12 px-4 rounded-2xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
+                            <button disabled class="w-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 h-12 px-4 rounded-2xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
                                 Lowongan Ditutup
                             </button>
                         @endif
-                    @elseif(auth()->user()->hasPortalRole(['admin_kota', 'admin_instansi']))
-                        <button disabled class="w-full h-12 px-4 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-2xl font-bold text-xs uppercase tracking-wider">
-                            Pratinjau Admin
+                    @else
+                        <button disabled class="w-full h-12 px-4 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-2xl font-bold text-xs uppercase tracking-wider">
+                            Pratinjau Portal
                         </button>
                     @endif
                 @else
                     @if($isOpen)
-                        <a href="{{ route('peserta.daftar.form', $position->id) }}" class="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 px-5 rounded-2xl font-black shadow-lg shadow-teal-600/30 transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
+                        <a href="{{ route('peserta.daftar.form', $position->id) }}" class="w-full bg-teal-700 hover:bg-teal-800 text-white h-12 px-5 rounded-2xl font-black shadow-lg shadow-teal-600/30 transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
                             <span>Masuk & Lamar</span>
                             <i class="fas fa-arrow-right text-xs"></i>
                         </a>
                     @else
-                        <button disabled class="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 h-12 px-4 rounded-2xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
+                        <button disabled class="w-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 h-12 px-4 rounded-2xl font-bold cursor-not-allowed text-xs uppercase tracking-wider">
                             Lowongan Ditutup
                         </button>
                     @endif

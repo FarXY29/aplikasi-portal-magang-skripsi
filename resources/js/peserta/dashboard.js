@@ -361,27 +361,15 @@
     }
 
     function ensureHtml5QrcodeLibrary() {
-        return new Promise((resolve, reject) => {
-            if (typeof window.Html5Qrcode !== 'undefined') {
-                resolve();
-                return;
-            }
-            const existing = document.querySelector('script[src*="html5-qrcode"]');
-            if (existing) {
-                existing.addEventListener('load', resolve);
-                existing.addEventListener('error', reject);
-                return;
-            }
-            const script = document.createElement('script');
-            // Versi di-pin + SRI agar tidak mengeksekusi kode pihak ketiga
-            // yang berubah tanpa sepengetahuan kita (supply-chain risk).
-            script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
-            script.integrity = 'sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+';
-            script.crossOrigin = 'anonymous';
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-        });
+        if (typeof window.Html5Qrcode !== 'undefined') {
+            return Promise.resolve(window.Html5Qrcode);
+        }
+
+        if (window.SimagangVendor && typeof window.SimagangVendor.html5Qrcode === 'function') {
+            return window.SimagangVendor.html5Qrcode();
+        }
+
+        return Promise.reject(new Error('Library pemindai QR lokal tidak tersedia.'));
     }
 
     function openQrScanner(event, formId, latId, lngId, btnId, actionLabel) {

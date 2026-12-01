@@ -85,8 +85,13 @@
         </div>
 
         @php
-            $hasExistingSig = !empty($user->signature) && (\Illuminate\Support\Facades\Storage::disk('public')->exists($user->signature) || file_exists(public_path('storage/' . $user->signature)) || file_exists(storage_path('app/public/' . $user->signature)));
-            $sigUrl = $hasExistingSig ? asset('storage/' . $user->signature) : '';
+            $hasExistingSig = !empty($user->signature) && (
+                \Illuminate\Support\Facades\Storage::disk('private')->exists($user->signature)
+                || \Illuminate\Support\Facades\Storage::disk('public')->exists($user->signature)
+                || file_exists(public_path('storage/' . $user->signature))
+                || file_exists(storage_path('app/public/' . $user->signature))
+            );
+            $sigUrl = $hasExistingSig ? route('storage.access', ['type' => 'signature', 'filename' => basename($user->signature)]) : '';
         @endphp
         @if ($user->hasPortalRole(['pembimbing_lapangan', 'admin_instansi']) || in_array($user->role, ['pembimbing_lapangan', 'dinas', 'admin_instansi'], true))
         <div class="border-t border-gray-100 dark:border-gray-700 pt-5 mt-5"
