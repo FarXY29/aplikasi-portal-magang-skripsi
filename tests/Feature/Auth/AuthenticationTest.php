@@ -51,5 +51,6 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+        $response->assertHeader('Clear-Site-Data', '"cache", "cookies", "storage"');
     }
 }

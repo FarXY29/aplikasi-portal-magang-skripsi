@@ -13,9 +13,7 @@ use App\Models\User;
 use App\Services\ApplicationStateTransitionService;
 use Carbon\Carbon;
 use Database\Seeders\RoleAndPermissionSeeder;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -23,7 +21,7 @@ use Tests\TestCase;
  */
 class ApplicationStateTransitionServiceTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     private ApplicationStateTransitionService $service;
 
@@ -38,10 +36,6 @@ class ApplicationStateTransitionServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
-        if (! Schema::hasTable('application_timelines') || ! Schema::hasTable('attendance_disputes')) {
-            Artisan::call('migrate');
-        }
 
         $this->seed(RoleAndPermissionSeeder::class);
 
