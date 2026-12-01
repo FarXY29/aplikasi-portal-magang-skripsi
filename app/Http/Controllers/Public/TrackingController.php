@@ -15,7 +15,7 @@ class TrackingController extends Controller
     public function index(Request $request)
     {
         if ($request->filled('keyword')) {
-            return $this->search($request);
+            return redirect()->route('tracking.search', ['keyword' => $request->input('keyword')]);
         }
 
         return view('public.tracking');
@@ -137,6 +137,14 @@ class TrackingController extends Controller
                 'icon' => 'fa-ban',
                 'step' => 1,
                 'desc' => 'Permohonan magang ini telah dibatalkan oleh pemohon.',
+            ],
+            'dikeluarkan' => [
+                'label' => 'Dikeluarkan',
+                'badge' => 'rose',
+                'badgeClass' => 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/60',
+                'icon' => 'fa-user-slash',
+                'step' => 3,
+                'desc' => $app->rejected_reason ? 'Alasan: "'.$app->rejected_reason.'"' : 'Kepesertaan magang dihentikan oleh instansi.',
             ],
         ];
 

@@ -105,14 +105,19 @@ class HtmlSanitizer
                 /** @var DOMElement $child */
                 $tagName = strtolower($child->tagName);
 
-                // If tag is not allowed, remove the node entirely if dangerous, or unwrap if text
+                // If tag is not allowed, remove the node entirely if dangerous, or sanitize & unwrap if benign
                 if (! in_array($tagName, self::$allowedTags, true)) {
-                    if (in_array($tagName, ['script', 'style', 'iframe', 'object', 'embed', 'applet', 'svg', 'math', 'form', 'input', 'button', 'select', 'textarea'], true)) {
+                    if (in_array($tagName, ['script', 'style', 'iframe', 'object', 'embed', 'applet', 'svg', 'math', 'form', 'input', 'button', 'select', 'textarea', 'noscript', 'template', 'base', 'meta', 'link'], true)) {
                         $node->removeChild($child);
 
                         continue;
                     } else {
-                        // For non-dangerous disallowed tags (e.g. unknown wrappers), unwrap content
+                        // Sanitize children recursively BEFORE unwrapping so nested dangerous
+                        // nodes (e.g. <div><script>...</script></div>) cannot bypass sanitization.
+                        if ($child->hasChildNodes()) {
+                            self::sanitizeNode($child);
+                        }
+
                         while ($child->hasChildNodes()) {
                             $node->insertBefore($child->firstChild, $child);
                         }

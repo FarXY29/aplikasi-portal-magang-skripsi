@@ -5,11 +5,9 @@ namespace App\Http\Controllers\AdminKota;
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Models\Instansi;
-use App\Models\Setting;
 use App\Services\AuditLogService;
 use App\Services\PdfExportService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class CertificateGovernanceController extends Controller
 {
@@ -175,25 +173,11 @@ class CertificateGovernanceController extends Controller
 
         $certificates = $query->orderBy('nomor_sertifikat', 'asc')->get();
 
-        $settings = Setting::allCached();
-        $pejabat_nama = $settings['pejabat_name'] ?? 'H. Lukman Fadlun, SH';
-        $pejabat_nip = $settings['pejabat_nip'] ?? '-';
-        $pejabat_jabatan = $settings['pejabat_jabatan'] ?? 'Kepala Bakesbangpol Kota Banjarmasin';
-
-        $ttd_image_path = null;
-        if (! empty($settings['ttd_image']) && Storage::disk('public')->exists($settings['ttd_image'])) {
-            $ttd_image_path = public_path('storage/'.$settings['ttd_image']);
-        }
-
         $data = [
             'certificates' => $certificates,
-            'pejabat_nama' => $pejabat_nama,
-            'pejabat_nip' => $pejabat_nip,
-            'pejabat_jabatan' => $pejabat_jabatan,
-            'ttd_image_path' => $ttd_image_path,
             'filter_status' => $request->status,
         ];
 
-        return $this->pdfService->stream('pdf.admin_kota.sertifikat_register', $data, 'Buku-Register-Sertifikat-Magang.pdf', 'a4', 'landscape');
+        return $this->pdfService->stream('pdf.admin_kota.sertifikat_register', $data, 'Buku-Register-Sertifikat-Magang.pdf', 'a4', 'landscape', true);
     }
 }

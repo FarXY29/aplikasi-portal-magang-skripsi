@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\AttendanceFraudStatus;
 use App\Enums\AttendanceStatus;
 use App\Http\Requests\Attendance\ClockInRequest;
 use App\Http\Requests\Attendance\PermissionRequest;
@@ -366,27 +367,48 @@ class AttendanceController extends Controller
                         'message' => 'Berhasil Absen Datang! Selamat beraktivitas.',
                     ];
                 } else {
-                    // Guard race: atomic update hanya bila clock_out masih null.
-                    $updated = Attendance::where('application_id', $application->id)
-                        ->where('date', $today)
-                        ->where('status', AttendanceStatus::Hadir->value)
-                        ->whereNull('clock_out')
-                        ->update([
-                            'clock_out' => $now->format('H:i:s'), // SERVER time authoritative
-                            'latitude_out' => $latitude,
-                            'longitude_out' => $longitude,
-                            'risk_score' => $fraudEnabled ? $fraudResult->score : null,
-                            'fraud_status' => $fraudEnabled ? $fraudResult->status->value : null,
-                        ]);
-
-                    if ($updated === 0) {
-                        return null;
-                    }
-
+                    // Guard race: lock row dan pastikan clock_out masih null,
+                    // serta pertahankan skor/status fraud tertinggi antara clock_in dan clock_out.
                     $attendance = Attendance::where('application_id', $application->id)
                         ->where('date', $today)
                         ->where('status', AttendanceStatus::Hadir->value)
+                        ->whereNull('clock_out')
+                        ->lockForUpdate()
                         ->first();
+
+                    if (! $attendance) {
+                        return null;
+                    }
+
+                    $mergedRiskScore = $attendance->risk_score;
+                    $mergedFraudStatus = $attendance->fraud_status;
+
+                    if ($fraudEnabled) {
+                        $severityRank = [
+                            AttendanceFraudStatus::Low->value => 0,
+                            AttendanceFraudStatus::Medium->value => 1,
+                            AttendanceFraudStatus::High->value => 2,
+                            AttendanceFraudStatus::VeryHigh->value => 3,
+                            AttendanceFraudStatus::Critical->value => 4,
+                        ];
+
+                        $existingScore = $attendance->risk_score ?? 0;
+                        $mergedRiskScore = max($existingScore, $fraudResult->score);
+
+                        $existingRank = $severityRank[$attendance->fraud_status ?? AttendanceFraudStatus::Low->value] ?? 0;
+                        $newRank = $severityRank[$fraudResult->status->value] ?? 0;
+                        $mergedFraudStatus = $newRank >= $existingRank
+                            ? $fraudResult->status->value
+                            : ($attendance->fraud_status ?? $fraudResult->status->value);
+                    }
+
+                    $attendance->update([
+                        'clock_out' => $now->format('H:i:s'), // SERVER time authoritative
+                        'latitude_out' => $latitude,
+                        'longitude_out' => $longitude,
+                        'risk_score' => $mergedRiskScore,
+                        'fraud_status' => $mergedFraudStatus,
+                    ]);
 
                     app(AuditLogService::class)->record('attendance.clocked_out', $attendance, [
                         'application_id' => $application->id,

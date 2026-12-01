@@ -190,6 +190,7 @@ class DatabaseSeeder extends Seeder
                     'university_id' => $univ?->id,
                     'school_id' => $school?->id,
                     'asal_instansi' => $univ?->name ?? $school?->name ?? 'Kampus Merdeka',
+                    'email_verified_at' => now(),
                 ]
             );
         }
@@ -218,6 +219,7 @@ class DatabaseSeeder extends Seeder
                     'nama_pembimbing_sekolah' => $pembimbingSekolah->name,
                     'phone' => $faker->phoneNumber,
                     'nik' => $faker->numerify('6371##########'),
+                    'email_verified_at' => now(),
                 ]
             );
 
@@ -284,19 +286,26 @@ class DatabaseSeeder extends Seeder
                     }
                 }
 
-                // Generate Nilai Akhir jika selesai
+                // Generate Nilai Akhir jika selesai (5 kriteria resmi)
                 if ($status === 'selesai') {
-                    $teknis = rand(70, 95);
-                    $disiplin = rand(75, 95);
-                    $perilaku = rand(80, 98);
+                    $kerajinan = rand(78, 96);
+                    $disiplin = rand(75, 96);
+                    $adaptasi = rand(78, 95);
+                    $kreatifitas = rand(76, 95);
+                    $skill = rand(75, 96);
+                    $rataRata = round(($kerajinan + $disiplin + $adaptasi + $kreatifitas + $skill) / 5, 2);
                     $certNum = 'MG-'.date('Y').'-'.str_pad($app->id, 5, '0', STR_PAD_LEFT);
                     $tokenVerif = Str::random(32);
 
                     $app->update([
-                        'nilai_teknis' => $teknis,
+                        'nilai_kerajinan' => $kerajinan,
                         'nilai_disiplin' => $disiplin,
-                        'nilai_perilaku' => $perilaku,
-                        'nilai_angka' => ($teknis + $disiplin + $perilaku) / 3,
+                        'nilai_adaptasi' => $adaptasi,
+                        'nilai_kreatifitas' => $kreatifitas,
+                        'nilai_skill_pengetahuan' => $skill,
+                        'nilai_rata_rata' => $rataRata,
+                        'nilai_angka' => $rataRata,
+                        'predikat' => Application::predikatFor($rataRata),
                         'nomor_sertifikat' => $certNum,
                         'token_verifikasi' => $tokenVerif,
                     ]);

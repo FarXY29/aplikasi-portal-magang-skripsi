@@ -41,7 +41,7 @@ class FraudMonitoringController extends Controller
             'flagged_attempts' => (clone $baseFlagged)
                 ->whereNotNull('fraud_status')->where('fraud_status', '!=', 'low')->count(),
             'rejected_attempts' => (clone $baseFlagged)
-                ->whereJsonContains('risk_indicators', 'rejected')->count(),
+                ->where('risk_indicators->outcome', 'rejected')->count(),
             'average_risk' => (float) round((clone $baseFlagged)->avg('risk_score') ?? 0, 1),
         ];
 
@@ -122,19 +122,19 @@ class FraudMonitoringController extends Controller
 
                 fputcsv($out, [
                     $a->server_received_at->format('Y-m-d H:i'),
-                    $a->user?->name,
+                    $this->sanitizeCsvCell($a->user?->name),
                     $a->attendance_type === 'clock_in' ? 'Masuk' : 'Pulang',
                     $a->risk_score,
-                    $a->fraud_status,
-                    $decisionLabel,
+                    $this->sanitizeCsvCell($a->fraud_status),
+                    $this->sanitizeCsvCell($decisionLabel),
                     $a->latitude,
                     $a->longitude,
                     $a->distance_to_instance,
                     $a->accuracy,
                     $a->location_margin,
-                    $a->ip_address,
-                    $a->user_agent,
-                    $top ? $top->code.' (+'.$top->score_delta.')' : '-',
+                    $this->sanitizeCsvCell($a->ip_address),
+                    $this->sanitizeCsvCell($a->user_agent),
+                    $this->sanitizeCsvCell($top ? $top->code.' (+'.$top->score_delta.')' : '-'),
                 ]);
             });
 
@@ -181,5 +181,18 @@ class FraudMonitoringController extends Controller
         $days = (int) $request->input('days', 7);
 
         return min(max($days, 1), 90);
+    }
+
+    /**
+     * Neutralize spreadsheet formula prefixes (CSV/DDE injection defense).
+     */
+    private function sanitizeCsvCell(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[\s]*[=+\-@\t\r]/', $str) === 1) {
+            return "'".$str;
+        }
+
+        return $str;
     }
 }

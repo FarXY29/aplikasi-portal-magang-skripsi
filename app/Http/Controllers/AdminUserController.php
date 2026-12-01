@@ -60,6 +60,8 @@ class AdminUserController extends Controller
                 'string',
                 'max:255',
             ],
+            'nik' => 'nullable|string|max:50',
+            'phone' => 'nullable|string|max:25',
         ]);
 
         $usesInstansi = User::usesInstansiId($request->role);
@@ -110,7 +112,13 @@ class AdminUserController extends Controller
                 'string',
                 'max:255',
             ],
+            'nik' => 'nullable|string|max:50',
+            'phone' => 'nullable|string|max:25',
         ]);
+
+        if ((int) auth()->id() === (int) $user->id && $request->role !== 'admin_kota') {
+            return back()->with('error', 'Anda tidak dapat menurunkan role akun Anda sendiri.');
+        }
 
         $usesInstansi = User::usesInstansiId($request->role);
         $usesAsalInstansi = User::usesAsalInstansi($request->role);

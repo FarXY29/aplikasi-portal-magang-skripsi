@@ -14,6 +14,7 @@ use App\Services\PembimbingLogbookService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PembimbingLapanganController extends Controller
 {
@@ -88,7 +89,7 @@ class PembimbingLapanganController extends Controller
         return back()->with('success', 'Logbook divalidasi.');
     }
 
-    public function batchValidateLogbook(Request $request)
+    public function batchValidateLogbook(Request $request, AuditLogService $auditLogService)
     {
         $validated = $request->validate([
             'log_ids' => 'required|array',
@@ -103,18 +104,30 @@ class PembimbingLapanganController extends Controller
 
         $logs = DailyLog::whereIn('id', $request->log_ids)->with('application')->get();
 
-        $validatedCount = 0;
+        // Authorize seluruh item terlebih dahulu agar kegagalan otorisasi tidak menyisakan mutasi parsial.
         foreach ($logs as $log) {
             $this->authorize('validateRecords', $log->application);
-            $log->update([
-                'status_validasi' => $validated['status'],
-                'komentar_pembimbing_lapangan' => $validated['komentar'] ?? null,
-            ]);
-            $validatedCount++;
         }
 
+        $validatedCount = DB::transaction(function () use ($logs, $validated, $auditLogService) {
+            $count = 0;
+            foreach ($logs as $log) {
+                $log->update([
+                    'status_validasi' => $validated['status'],
+                    'komentar_pembimbing_lapangan' => $validated['komentar'] ?? null,
+                ]);
+                $auditLogService->record('daily_log.validated', $log, [
+                    'status_validasi' => $validated['status'],
+                    'batch' => true,
+                ]);
+                $count++;
+            }
+
+            return $count;
+        });
+
         // Pulihkan tab aktif ke logbook terakhir yang divalidasi
-        if (! empty($logs)) {
+        if ($logs->isNotEmpty()) {
             session(['last_id' => $logs->last()->id]);
         }
 

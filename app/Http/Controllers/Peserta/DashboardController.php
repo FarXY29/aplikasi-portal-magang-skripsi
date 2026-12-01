@@ -161,7 +161,7 @@ class DashboardController extends Controller
             return redirect()->route('profile.edit')->with('error', 'Mohon lengkapi NIK dan Asal Instansi sebelum download sertifikat.');
         }
 
-        if (empty($finishedApp->nomor_sertifikat) && (float) $finishedApp->avg_nilai <= 0) {
+        if ((float) $finishedApp->avg_nilai <= 0) {
             return redirect()->route('peserta.dashboard')->with('error', 'Peserta belum dinilai oleh pembimbing lapangan. Sertifikat tidak dapat diterbitkan.');
         }
 
@@ -172,7 +172,7 @@ class DashboardController extends Controller
         $pdf = Pdf::loadView('pdf.peserta.sertifikat', ['app' => $finishedApp]);
         $pdf->setPaper('a4', 'landscape');
 
-        return $pdf->stream('Sertifikat-Magang-'.$user->name.'.pdf');
+        return $pdf->stream('Sertifikat-Magang-'.(Str::slug($user->name) ?: 'peserta').'.pdf');
     }
 
     public function downloadLoA($id)

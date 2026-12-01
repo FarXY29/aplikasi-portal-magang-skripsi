@@ -141,13 +141,17 @@ class CertificateController extends Controller
     public function create($applicationId)
     {
         // Ambil data aplikasi, pastikan statusnya valid
-        $app = Application::with(['user', 'position.instansi'])
+        $app = Application::with(['user', 'position.instansi', 'certificate'])
             ->findOrFail($applicationId);
 
         $this->authorize('manageActiveIntern', $app);
 
         if ($app->status_value !== 'selesai') {
             return redirect()->back()->with('error', 'Peserta belum dinyatakan selesai. Sertifikat tidak dapat diterbitkan.');
+        }
+
+        if ($app->certificate?->isRevoked()) {
+            return redirect()->back()->with('error', 'Sertifikat peserta ini telah dicabut oleh Pemerintah Kota dan tidak dapat diterbitkan ulang.');
         }
 
         // Validasi ini wajib diulang pada endpoint POST, bukan hanya halaman form.
@@ -173,6 +177,23 @@ class CertificateController extends Controller
      */
     public function store(Request $request, $applicationId)
     {
+        $app = Application::with(['user', 'position.instansi', 'certificate'])->findOrFail($applicationId);
+
+        $this->authorize('manageActiveIntern', $app);
+
+        if ($app->status_value !== 'selesai') {
+            return redirect()->back()->with('error', 'Peserta belum dinyatakan selesai. Sertifikat tidak dapat diterbitkan.');
+        }
+
+        if ($app->certificate?->isRevoked()) {
+            return redirect()->back()->with('error', 'Sertifikat peserta ini telah dicabut oleh Pemerintah Kota dan tidak dapat diterbitkan ulang.');
+        }
+
+        // Jangan percayakan guard pada halaman GET; request POST dapat dibuat langsung.
+        if (is_null($app->nilai_rata_rata) || (float) $app->nilai_rata_rata <= 0) {
+            return redirect()->back()->with('error', 'Peserta belum dinilai oleh pembimbing_lapangan. Sertifikat tidak dapat diterbitkan.');
+        }
+
         $nomorSertifikat = $request->input('nomor_sertifikat') ?? $request->input('certificate_number');
         $tanggalSertifikat = $request->input('tanggal_sertifikat') ?? $request->input('certificate_date');
 
@@ -190,45 +211,41 @@ class CertificateController extends Controller
             'tanggal_sertifikat' => 'required|date',
         ]);
 
-        $app = Application::findOrFail($applicationId);
-
-        $this->authorize('manageActiveIntern', $app);
-
-        if ($app->status_value !== 'selesai') {
-            return redirect()->back()->with('error', 'Peserta belum dinyatakan selesai. Sertifikat tidak dapat diterbitkan.');
-        }
-
-        // Jangan percayakan guard pada halaman GET; request POST dapat dibuat langsung.
-        if (is_null($app->nilai_rata_rata) || (float) $app->nilai_rata_rata <= 0) {
-            return redirect()->back()->with('error', 'Peserta belum dinilai oleh pembimbing_lapangan. Sertifikat tidak dapat diterbitkan.');
-        }
-
         $tokenVerifikasi = $app->token_verifikasi ?? Str::random(32);
 
         $previousStatus = $app->status_value;
 
         // Penulisan legalitas sertifikat dan render PDF harus atomik: bila render
         // gagal, data sertifikat tidak boleh tertinggal setengah jadi.
-        [$pdf, $app] = DB::transaction(function () use ($app, $request, $tokenVerifikasi, $previousStatus) {
+        [$pdfBinary, $app] = DB::transaction(function () use ($app, $request, $tokenVerifikasi, $previousStatus) {
+            $lockedApp = Application::with(['user', 'position.instansi', 'certificate'])
+                ->whereKey($app->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedApp->certificate?->isRevoked()) {
+                throw new \RuntimeException('Sertifikat peserta ini telah dicabut oleh Pemerintah Kota.');
+            }
+
             // 1. Simpan Data Legalitas Sertifikat di Application
-            $app->update([
+            $lockedApp->update([
                 'nomor_sertifikat' => $request->nomor_sertifikat,
                 'token_verifikasi' => $tokenVerifikasi,
             ]);
 
             // 2. Simpan atau sinkronkan ke Master Certificate
             Certificate::updateOrCreate(
-                ['application_id' => $app->id],
+                ['application_id' => $lockedApp->id],
                 [
                     'nomor_sertifikat' => $request->nomor_sertifikat,
                     'token_verifikasi' => $tokenVerifikasi,
-                    'signer_name' => $app->position?->instansi?->nama_pejabat ?? 'Kepala Instansi',
+                    'signer_name' => $lockedApp->position?->instansi?->nama_pejabat ?? 'Kepala Instansi',
                     'status' => 'active',
                     'published_at' => Carbon::parse($request->tanggal_sertifikat),
                 ]
             );
 
-            $app->recordTimeline(
+            $lockedApp->recordTimeline(
                 ApplicationTimeline::EVENT_CERTIFICATE_ISSUED,
                 $previousStatus,
                 'selesai',
@@ -238,21 +255,26 @@ class CertificateController extends Controller
 
             // 3. Siapkan Data untuk View PDF
             $data = [
-                'app' => $app,
-                'user' => $app->user,
-                'instansi' => $app->position->instansi,
-                'position' => $app->position,
+                'app' => $lockedApp,
+                'user' => $lockedApp->user,
+                'instansi' => $lockedApp->position->instansi,
+                'position' => $lockedApp->position,
                 'tanggal' => Carbon::parse($request->tanggal_sertifikat)->translatedFormat('d F Y'),
                 'qr_code' => route('certificate.verify', $tokenVerifikasi),
             ];
 
-            // 4. Render PDF (gagal di sini membatalkan transaksi di atas)
-            return [Pdf::loadView('pdf.peserta.sertifikat', $data), $app];
+            // 4. Render binary PDF penuh di dalam transaksi agar kegagalan DomPDF
+            // benar-benar membatalkan perubahan database.
+            $pdf = Pdf::loadView('pdf.peserta.sertifikat', $data)->setPaper('a4', 'landscape');
+
+            return [$pdf->output(), $lockedApp];
         });
 
-        $pdf->setPaper('a4', 'landscape');
+        $filename = 'Sertifikat-'.(Str::slug($app->user->name) ?: 'peserta').'.pdf';
 
-        // Stream PDF ke browser (Preview)
-        return $pdf->stream('Sertifikat-'.Str::slug($app->user->name).'.pdf');
+        return response($pdfBinary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
+        ]);
     }
 }
