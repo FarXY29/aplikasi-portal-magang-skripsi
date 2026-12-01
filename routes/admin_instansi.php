@@ -8,7 +8,9 @@ use App\Http\Controllers\AdminInstansi\LowonganController as AdminInstansiLowong
 use App\Http\Controllers\AdminInstansi\PembimbingLapanganController as AdminInstansiPLController;
 use App\Http\Controllers\AdminInstansi\ReportController as AdminInstansiReportController;
 use App\Http\Controllers\AdminInstansi\SettingController as AdminInstansiSettingController;
+use App\Http\Controllers\AttendanceDisputeController;
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\KioskPresensiController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:admin_instansi'])->prefix('dinas')->name('dinas.')->group(function () {
@@ -39,7 +41,7 @@ Route::middleware(['auth', 'role:admin_instansi'])->prefix('dinas')->name('dinas
     Route::post('/peserta/{id}/selesai', [AdminInstansiActiveInternController::class, 'finishIntern'])->name('peserta.selesai');
     Route::post('/peserta/{id}/keluarkan', [AdminInstansiActiveInternController::class, 'expelIntern'])->name('peserta.keluarkan');
     Route::post('/logbook/validasi/{id}', [AdminInstansiActiveInternController::class, 'validateLogbook'])->name('logbook.validasi');
-    Route::post('/peserta/absensi/dispute/{id}/validasi', [\App\Http\Controllers\AttendanceDisputeController::class, 'review'])->name('peserta.absensi.dispute.review');
+    Route::post('/peserta/absensi/dispute/{id}/validasi', [AttendanceDisputeController::class, 'review'])->name('peserta.absensi.dispute.review');
     Route::get('/peserta/{id}/absensi/pdf', [AdminInstansiActiveInternController::class, 'printAbsensi'])->name('peserta.absensi.pdf');
 
     Route::get('/pusat-laporan', [AdminInstansiReportController::class, 'laporanHub'])->name('laporan.hub');
@@ -68,8 +70,8 @@ Route::middleware(['auth', 'role:admin_instansi'])->prefix('dinas')->name('dinas
     Route::post('/pengaturan/regenerate-kiosk-token', [AdminInstansiSettingController::class, 'regenerateKioskToken'])->name('pengaturan.regenerate_kiosk');
 
     // Dynamic QR Kiosk Display
-    Route::get('/presensi-qr-kiosk', [\App\Http\Controllers\KioskPresensiController::class, 'showKiosk'])->name('kiosk.presensi');
-    Route::get('/presensi-qr-live', [\App\Http\Controllers\KioskPresensiController::class, 'fetchLiveQr'])->name('kiosk.live_qr.auth');
+    Route::get('/presensi-qr-kiosk', [KioskPresensiController::class, 'showKiosk'])->name('kiosk.presensi');
+    Route::get('/presensi-qr-live', [KioskPresensiController::class, 'fetchLiveQr'])->name('kiosk.live_qr.auth');
 
     Route::get('/sertifikat/create/{applicationId}', [CertificateController::class, 'create'])->name('sertifikat.create');
     Route::post('/sertifikat/store/{applicationId}', [CertificateController::class, 'store'])->name('sertifikat.store');

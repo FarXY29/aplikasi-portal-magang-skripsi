@@ -20,4 +20,3 @@ Route::get('/verify-id-card/{token}', [CertificateController::class, 'verifyIdCa
 Route::post('/search-certificate', [CertificateController::class, 'search'])
     ->middleware('throttle:public-search')
     ->name('certificate.search');
-
