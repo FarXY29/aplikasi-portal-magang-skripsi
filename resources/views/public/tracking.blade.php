@@ -55,9 +55,9 @@
     @include('public.welcome._navbar', ['solid' => true])
 
     <!-- Hero & Search Section -->
-    <section class="bg-sasirangan-premium text-white pt-28 pb-12 sm:pt-32 sm:pb-16 md:pt-36 md:pb-20 relative overflow-hidden">
+    <section class="bg-sasirangan-premium text-white pt-28 pb-12 sm:pt-32 sm:pb-16 md:pt-36 md:pb-20 relative overflow-hidden transition-colors duration-300">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <p class="text-xs font-extrabold uppercase tracking-widest text-teal-200 mb-3">Pelacakan Mandiri Publik</p>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-teal-200 dark:text-teal-300 mb-3">Pelacakan Mandiri Publik</p>
             <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight mb-3 font-display">
                 Lacak Status Permohonan Magang
             </h1>
@@ -114,9 +114,9 @@
                             <i class="fas fa-history text-[11px]"></i> Riwayat:
                         </span>
                         <template x-for="item in recentSearches" :key="item">
-                            <div class="inline-flex items-center bg-slate-800/80 border border-white/25 rounded-xl overflow-hidden shadow-2xs">
-                                <button type="button" @click="useRecentSearch(item)" class="min-h-[44px] px-3 py-2 text-white hover:bg-slate-700/80 transition font-mono font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300" x-text="item"></button>
-                                <button type="button" @click.stop="removeRecentSearch(item)" aria-label="Hapus riwayat" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-teal-100 hover:text-white hover:bg-slate-700/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300" title="Hapus">
+                            <div class="inline-flex items-center bg-white/15 dark:bg-slate-800/80 border border-white/25 rounded-xl overflow-hidden shadow-2xs backdrop-blur-sm">
+                                <button type="button" @click="useRecentSearch(item)" class="min-h-[44px] px-3 py-2 text-white hover:bg-white/20 dark:hover:bg-slate-700/80 transition font-mono font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300" x-text="item"></button>
+                                <button type="button" @click.stop="removeRecentSearch(item)" aria-label="Hapus riwayat" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-teal-100 hover:text-white hover:bg-white/20 dark:hover:bg-slate-700/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300" title="Hapus">
                                     <i class="fas fa-times text-xs"></i>
                                 </button>
                             </div>
@@ -126,17 +126,12 @@
                         </button>
                     </div>
                 </template>
-                        <button type="button" @click="clearRecentSearches()" class="text-teal-200 hover:text-white text-[10px] underline ml-1 font-semibold cursor-pointer">
-                            Hapus Riwayat
-                        </button>
-                    </div>
-                </template>
                 
                 <template x-if="errorMsg">
-                    <p class="text-xs text-rose-300 font-bold mt-2 text-left px-2 flex items-center gap-1.5" x-text="errorMsg"></p>
+                    <p class="text-xs text-rose-200 font-bold mt-2 text-left px-2 flex items-center gap-1.5" x-text="errorMsg"></p>
                 </template>
                 @error('keyword')
-                    <p class="text-xs text-rose-300 font-bold mt-2 text-left px-2 flex items-center gap-1">
+                    <p class="text-xs text-rose-200 font-bold mt-2 text-left px-2 flex items-center gap-1">
                         <i class="fas fa-exclamation-circle"></i> {{ $message }}
                     </p>
                 @enderror

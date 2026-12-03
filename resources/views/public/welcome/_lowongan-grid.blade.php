@@ -49,6 +49,7 @@
         @forelse($lowongans as $loker)
             @include('public.welcome.lowongan._job-card', [
                 'loker' => $loker,
+                'itemNumber' => ($lowongans->firstItem() ?? 1) + $loop->index,
                 'isPeserta' => $isPeserta ?? false,
                 'userHasMajor' => $userHasMajor ?? false,
                 'userMajorLabel' => $userMajorLabel ?? '',

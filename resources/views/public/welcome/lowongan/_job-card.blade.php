@@ -53,6 +53,11 @@
             <!-- Card Header Bar -->
             <div class="px-6 pt-6 pb-4 flex items-center justify-between gap-3 border-b border-slate-50 dark:border-gray-700/60 shrink-0">
                 <div class="flex flex-wrap items-center gap-2">
+                    @isset($itemNumber)
+                        <span class="inline-flex items-center justify-center bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/60 text-[10px] px-2.5 py-1 rounded-lg font-black tabular-nums">
+                            #{{ $itemNumber }}
+                        </span>
+                    @endisset
                     <span class="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
                         {{ $loker->status }}

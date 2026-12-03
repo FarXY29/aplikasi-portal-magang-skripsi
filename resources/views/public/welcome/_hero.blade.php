@@ -1,25 +1,25 @@
 <!-- Hero Section -->
-<section x-data="heroParallax()" @scroll.window.passive="onScroll()" class="bg-sasirangan-premium text-slate-800 dark:text-white pt-28 pb-20 sm:pt-36 sm:pb-28 md:pt-40 md:pb-32 relative overflow-hidden w-full transition-colors duration-300">
+<section x-data="heroParallax()" @scroll.window.passive="onScroll()" class="bg-sasirangan-premium text-white pt-28 pb-20 sm:pt-36 sm:pb-28 md:pt-40 md:pb-32 relative overflow-hidden w-full transition-colors duration-300">
     <!-- Ambient Background Ornaments -->
     <div :style="`transform: translate3d(0, ${y * 0.3}px, 0)`" class="absolute -top-12 -right-12 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] pointer-events-none will-change-transform">
-        <div class="w-full h-full bg-teal-500 opacity-20 rounded-full blur-[90px] sm:blur-[120px] pointer-events-none"></div>
+        <div class="w-full h-full bg-white/10 dark:bg-teal-500/20 rounded-full blur-[90px] sm:blur-[120px] pointer-events-none"></div>
     </div>
     <div :style="`transform: translate3d(0, ${y * 0.18}px, 0)`" class="absolute -bottom-16 -left-16 w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] pointer-events-none will-change-transform">
-        <div class="w-full h-full bg-emerald-500 opacity-15 rounded-full blur-[90px] sm:blur-[120px] pointer-events-none"></div>
+        <div class="w-full h-full bg-emerald-400/15 rounded-full blur-[90px] sm:blur-[120px] pointer-events-none"></div>
     </div>
 
     <div :style="`transform: translate3d(0, ${y * 0.12}px, 0); opacity: ${Math.max(0, 1 - y / 550)}`" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 w-full flex flex-col items-center will-change-transform">
         <!-- Main Heading -->
-        <p class="hero-enter text-xs sm:text-sm font-extrabold uppercase tracking-widest text-teal-800 dark:text-teal-300 mb-3 sm:mb-4" style="--hero-delay: 50ms">
+        <p class="hero-enter text-xs sm:text-sm font-extrabold uppercase tracking-widest text-teal-200 dark:text-teal-300 mb-3 sm:mb-4" style="--hero-delay: 50ms">
             Portal Resmi Magang Kota Banjarmasin
         </p>
 
-        <h1 class="hero-enter text-3xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 leading-[1.2] sm:leading-[1.15] text-slate-900 dark:text-white drop-shadow-xs tracking-tight font-display" style="--hero-delay: 150ms">
-            Bangun Karir &amp; Pengalaman Mulia <br class="hidden sm:inline"/> Bersama <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-800 dark:from-teal-200 dark:via-emerald-100 dark:to-white">Pemerintah Kota Banjarmasin</span>
+        <h1 class="hero-enter text-3xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6 leading-[1.2] sm:leading-[1.15] text-white drop-shadow-xs tracking-tight font-display" style="--hero-delay: 150ms">
+            Bangun Karir &amp; Pengalaman Mulia <br class="hidden sm:inline"/> Bersama <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-200 via-emerald-100 to-white">Pemerintah Kota Banjarmasin</span>
         </h1>
 
         <!-- Subtitle Description -->
-        <p class="hero-enter text-sm sm:text-lg md:text-xl text-slate-600 dark:text-teal-100/90 mb-10 max-w-2xl font-medium leading-relaxed px-4 sm:px-0" style="--hero-delay: 250ms">
+        <p class="hero-enter text-sm sm:text-lg md:text-xl text-teal-100/90 mb-10 max-w-2xl font-medium leading-relaxed px-4 sm:px-0" style="--hero-delay: 250ms">
             Temukan lowongan magang terbaik di berbagai Instansi Pemerintah Kota Banjarmasin secara transparan, mudah, dan terintegrasi.
         </p>
 
@@ -49,22 +49,22 @@
 
             <!-- Popular Trending Search Pills (Touch-Swipeable Ribbon on Mobile) -->
             <div class="mt-4 flex items-center justify-start sm:justify-center gap-2 text-xs overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-1 px-1 -mx-2 sm:mx-0">
-                <span class="text-slate-600 dark:text-teal-200 font-black uppercase tracking-wider text-[11px] flex items-center gap-1.5 shrink-0 pl-2 sm:pl-0">
-                    <i class="fas fa-fire text-amber-600 dark:text-amber-400 text-xs"></i> Tren:
+                <span class="text-teal-100 dark:text-teal-200 font-black uppercase tracking-wider text-[11px] flex items-center gap-1.5 shrink-0 pl-2 sm:pl-0">
+                    <i class="fas fa-fire text-amber-300 dark:text-amber-400 text-xs"></i> Tren:
                 </span>
-                <a href="{{ route('home') }}?jurusan=Informatika#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white dark:bg-teal-900/70 hover:bg-teal-50 dark:hover:bg-teal-800 border border-slate-200 dark:border-teal-500/40 text-slate-700 dark:text-teal-100 font-bold shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-teal-600 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+                <a href="{{ route('home') }}?jurusan=Informatika#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Informatika
                 </a>
-                <a href="{{ route('home') }}?jurusan=Akuntansi#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white dark:bg-teal-900/70 hover:bg-teal-50 dark:hover:bg-teal-800 border border-slate-200 dark:border-teal-500/40 text-slate-700 dark:text-teal-100 font-bold shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-teal-600 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+                <a href="{{ route('home') }}?jurusan=Akuntansi#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Akuntansi
                 </a>
-                <a href="{{ route('home') }}?jurusan=Administrasi#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white dark:bg-teal-900/70 hover:bg-teal-50 dark:hover:bg-teal-800 border border-slate-200 dark:border-teal-500/40 text-slate-700 dark:text-teal-100 font-bold shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-teal-600 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+                <a href="{{ route('home') }}?jurusan=Administrasi#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Administrasi
                 </a>
-                <a href="{{ route('home') }}?jurusan=Desain#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white dark:bg-teal-900/70 hover:bg-teal-50 dark:hover:bg-teal-800 border border-slate-200 dark:border-teal-500/40 text-slate-700 dark:text-teal-100 font-bold shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-teal-600 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+                <a href="{{ route('home') }}?jurusan=Desain#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Desain
                 </a>
-                <a href="{{ route('home') }}?jurusan=SMK#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white dark:bg-teal-900/70 hover:bg-teal-50 dark:hover:bg-teal-800 border border-slate-200 dark:border-teal-500/40 text-slate-700 dark:text-teal-100 font-bold shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-teal-600 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700">
+                <a href="{{ route('home') }}?jurusan=SMK#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Khusus SMK
                 </a>
             </div>

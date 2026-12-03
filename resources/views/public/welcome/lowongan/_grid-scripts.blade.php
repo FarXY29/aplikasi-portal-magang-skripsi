@@ -228,7 +228,7 @@
 
                     // Sync URL in address bar without full page reload
                     if (pushState && targetUrl) {
-                        window.history.pushState(this.filterState, '', targetUrl);
+                        window.history.pushState({ ...this.filterState }, '', targetUrl);
                     }
 
                     this.setupPaginationLinks();
