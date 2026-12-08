@@ -9,6 +9,7 @@ import collapse from '@alpinejs/collapse';
 import { registerPublicWelcome } from './public/welcome';
 import { registerShareLink } from './public/share-link';
 import { registerQrScanner } from './public/qr-scanner';
+import { registerPublicTracking } from './public/tracking';
 
 window.Alpine = Alpine;
 
@@ -26,6 +27,7 @@ Alpine.addRootSelector(() => '[x-intersect\\.once], [x-intersect]');
 registerPublicWelcome(Alpine);
 registerShareLink(Alpine);
 registerQrScanner(Alpine);
+registerPublicTracking(Alpine);
 
 Alpine.start();
 
