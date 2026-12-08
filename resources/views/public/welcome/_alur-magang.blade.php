@@ -39,7 +39,7 @@
                             <span>Lacak Permohonan</span>
                         </a>
                         @auth
-                            <a href="#lowongan" class="inline-flex items-center gap-2 min-h-[44px] text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 active:bg-teal-900 px-4 py-2.5 rounded-xl transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2">
+                            <a href="#lowongan" data-turbo="false" class="inline-flex items-center gap-2 min-h-[44px] text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 active:bg-teal-900 px-4 py-2.5 rounded-xl transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2">
                                 <span>Lihat Lowongan Magang</span>
                                 <i class="fas fa-arrow-right text-[10px]"></i>
                             </a>
@@ -58,53 +58,24 @@
             <!-- Right Column: Vertical Timeline Steps -->
             <div class="lg:col-span-7">
                 <ol class="relative space-y-5 border-l-2 border-slate-200 dark:border-gray-700 pl-6 sm:pl-8 ml-3">
-                    <!-- Step 1 -->
-                    <li class="reveal relative bg-slate-50/70 dark:bg-gray-800/80 rounded-2xl border border-slate-200/90 dark:border-gray-700 p-5" style="--reveal-delay: 0ms" x-intersect.once="$el.classList.add('revealed')">
-                        <span class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-5 w-7 h-7 rounded-full bg-teal-700 text-white font-mono text-xs font-bold flex items-center justify-center ring-4 ring-white dark:ring-gray-900">1</span>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Registrasi &amp; Biodata</h3>
-                            <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 px-2.5 py-0.5 rounded-md">Akun &amp; Profil Siap</span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Daftarkan akun menggunakan email aktif dan NIK. Lengkapi asal instansi pendidikan, jurusan, serta unggah berkas persyaratan dasar.
-                        </p>
-                    </li>
-
-                    <!-- Step 2 -->
-                    <li class="reveal relative bg-slate-50/70 dark:bg-gray-800/80 rounded-2xl border border-slate-200/90 dark:border-gray-700 p-5" style="--reveal-delay: 80ms" x-intersect.once="$el.classList.add('revealed')">
-                        <span class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-5 w-7 h-7 rounded-full bg-teal-700 text-white font-mono text-xs font-bold flex items-center justify-center ring-4 ring-white dark:ring-gray-900">2</span>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Pilih Instansi</h3>
-                            <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 px-2.5 py-0.5 rounded-md">Formasi &amp; Slot Terpilih</span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Eksplorasi posisi di dinas, badan, atau kecamatan Pemkot Banjarmasin yang sesuai kualifikasi jurusan dan tentukan rentang jadwal magang.
-                        </p>
-                    </li>
-
-                    <!-- Step 3 -->
-                    <li class="reveal relative bg-slate-50/70 dark:bg-gray-800/80 rounded-2xl border border-slate-200/90 dark:border-gray-700 p-5" style="--reveal-delay: 160ms" x-intersect.once="$el.classList.add('revealed')">
-                        <span class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-5 w-7 h-7 rounded-full bg-teal-700 text-white font-mono text-xs font-bold flex items-center justify-center ring-4 ring-white dark:ring-gray-900">3</span>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Validasi &amp; Konfirmasi</h3>
-                            <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 px-2.5 py-0.5 rounded-md">Surat Penerimaan Resmi</span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Admin instansi memvalidasi berkas dan sisa kuota. Anda dapat memantau status seleksi kapan saja melalui halaman pelacakan mandiri.
-                        </p>
-                    </li>
-
-                    <!-- Step 4 -->
-                    <li class="reveal relative bg-teal-50/60 dark:bg-teal-950/30 rounded-2xl border border-teal-600/40 dark:border-teal-500/50 p-5" style="--reveal-delay: 240ms" x-intersect.once="$el.classList.add('revealed')">
-                        <span class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-5 w-7 h-7 rounded-full bg-emerald-700 text-white font-mono text-xs font-bold flex items-center justify-center ring-4 ring-white dark:ring-gray-900">4</span>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Presensi &amp; E-Sertifikat</h3>
-                            <span class="text-[11px] font-bold text-teal-800 dark:text-teal-200 bg-teal-100 dark:bg-teal-950/80 border border-teal-300 dark:border-teal-800 px-2.5 py-0.5 rounded-md">Sertifikat QR Sah</span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Jalani masa magang dengan presensi digital GPS dan logbook harian hingga penerbitan sertifikat elektronik resmi bertanda QR terverifikasi.
-                        </p>
-                    </li>
+                    @foreach($alurSteps as $step)
+                        <li class="reveal relative rounded-2xl border p-5 {{ $step['highlighted'] ? 'bg-teal-50/60 dark:bg-teal-950/30 border-teal-600/40 dark:border-teal-500/50' : 'bg-slate-50/70 dark:bg-gray-800/80 border-slate-200/90 dark:border-gray-700' }}"
+                            style="--reveal-delay: {{ $step['delay'] }}ms"
+                            x-intersect.once="$el.classList.add('revealed')">
+                            <span class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-5 w-7 h-7 rounded-full {{ $step['highlighted'] ? 'bg-emerald-700' : 'bg-teal-700' }} text-white font-mono text-xs font-bold flex items-center justify-center ring-4 ring-white dark:ring-gray-900">
+                                {{ $step['number'] }}
+                            </span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">{{ $step['title'] }}</h3>
+                                <span class="text-[11px] px-2.5 py-0.5 rounded-md border {{ $step['highlighted'] ? 'font-bold text-teal-800 dark:text-teal-200 bg-teal-100 dark:bg-teal-950/80 border-teal-300 dark:border-teal-800' : 'font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-gray-700 border-slate-200 dark:border-gray-600' }}">
+                                    {{ $step['badge'] }}
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                {{ $step['description'] }}
+                            </p>
+                        </li>
+                    @endforeach
                 </ol>
             </div>
         </div>

@@ -233,7 +233,10 @@ class PublicLowonganFilterTest extends TestCase
         $response = $this->get(route('home', ['partial' => 'grid']), ['X-Alpine-Fetch' => '1']);
         $response->assertOk();
         $response->assertSee('lowongan-explorer-container');
+        $response->assertSee('vacancies-cards-grid');
+        $response->assertSee('lowongan-jobs-data');
         $response->assertDontSee('<!DOCTYPE html>');
+        $response->assertDontSee('Detail Lowongan Magang');
     }
 
     public function test_landing_page_renders_trending_tags_and_ux_elements(): void

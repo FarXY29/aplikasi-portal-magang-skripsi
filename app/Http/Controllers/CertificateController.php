@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use App\Models\ApplicationTimeline;
 use App\Models\Certificate;
+use App\Services\PublicVerificationPresenter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,6 +15,9 @@ use Illuminate\Validation\Rule;
 
 class CertificateController extends Controller
 {
+    public function __construct(
+        private readonly PublicVerificationPresenter $verificationPresenter,
+    ) {}
     /**
      * ==========================================
      * BAGIAN PUBLIK (Verifikasi & Pencarian)
@@ -42,6 +46,7 @@ class CertificateController extends Controller
             'app' => $app,
             'searchedToken' => $token,
             'isValid' => ! is_null($app),
+            'verification' => $this->verificationPresenter->presentCertificateVerification($app, $token),
         ]);
     }
 
@@ -83,12 +88,18 @@ class CertificateController extends Controller
             'searchedToken' => $token,
             'isValid' => ! is_null($app),
             'idCardStatus' => $idCardStatus,
+            'verification' => $this->verificationPresenter->presentIdCardVerification($app, $token, $idCardStatus),
         ]);
     }
 
-    public function showScanner()
+    public function showScanner(Request $request)
     {
-        return view('public.verifikasi.scanner');
+        $hasManualError = $request->session()->has('error')
+            || $request->session()->get('errors')?->has('nomor_sertifikat') === true;
+
+        return view('public.verifikasi.scanner', [
+            'scannerConfig' => $this->verificationPresenter->buildScannerConfig($hasManualError),
+        ]);
     }
 
     /**

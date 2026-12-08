@@ -9,11 +9,16 @@ use App\Models\Instansi;
 use App\Models\InternshipPosition;
 use App\Models\MajorCategory;
 use App\Models\Setting;
+use App\Services\PublicWelcomePresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class LowonganController extends Controller
 {
+    public function __construct(
+        private readonly PublicWelcomePresenter $welcomePresenter,
+    ) {}
+
     /**
      * Tampilkan daftar lowongan dengan filter & pencarian di landing page / halaman lowongan
      */
@@ -222,20 +227,54 @@ class LowonganController extends Controller
         $totalSertifikat = $cachedData['totalSertifikat'] ?? 0;
         $globalAnnouncement = $cachedData['globalAnnouncement'];
 
+        $sharedData = compact(
+            'lowongans',
+            'instansis',
+            'majorCategories',
+            'totalInstansi',
+            'totalLowongan',
+            'totalAlumni',
+            'totalSertifikat',
+            'isPeserta',
+            'userHasMajor',
+            'userMajorLabel',
+            'filterJurusanScope',
+            'totalMatchingCount',
+            'globalAnnouncement'
+        );
+
         if ($request->ajax() || $request->header('X-Alpine-Fetch') || $request->query('partial') === 'grid') {
-            return view('public.welcome._lowongan-grid', compact(
-                'lowongans', 'instansis', 'majorCategories',
-                'totalInstansi', 'totalLowongan', 'totalAlumni', 'totalSertifikat',
-                'isPeserta', 'userHasMajor', 'userMajorLabel', 'filterJurusanScope', 'totalMatchingCount',
-                'globalAnnouncement'
+            return view('public.welcome.lowongan._grid-fragment', array_merge(
+                $sharedData,
+                $this->welcomePresenter->buildGridViewData(
+                    $request,
+                    $lowongans,
+                    $instansis,
+                    $majorCategories,
+                    $user,
+                    (bool) $isPeserta,
+                    (bool) $userHasMajor,
+                    $filterJurusanScope
+                )
             ));
         }
 
-        return view('public.welcome', compact(
-            'lowongans', 'instansis', 'majorCategories',
-            'totalInstansi', 'totalLowongan', 'totalAlumni', 'totalSertifikat',
-            'isPeserta', 'userHasMajor', 'userMajorLabel', 'filterJurusanScope', 'totalMatchingCount',
-            'globalAnnouncement'
+        return view('public.welcome', array_merge(
+            $sharedData,
+            $this->welcomePresenter->buildPageViewData(
+                $request,
+                $lowongans,
+                $instansis,
+                $majorCategories,
+                $user,
+                (bool) $isPeserta,
+                (bool) $userHasMajor,
+                $filterJurusanScope,
+                (int) $totalInstansi,
+                (int) $totalLowongan,
+                (int) $totalAlumni,
+                (int) $totalSertifikat
+            )
         ));
     }
 
@@ -248,6 +287,8 @@ class LowonganController extends Controller
             ->where('status', 'buka')
             ->findOrFail($id);
 
-        return view('public.lowongan.show', compact('position'));
+        $detail = $this->welcomePresenter->presentPositionDetail($position, auth()->user());
+
+        return view('public.lowongan.show', compact('position', 'detail'));
     }
 }

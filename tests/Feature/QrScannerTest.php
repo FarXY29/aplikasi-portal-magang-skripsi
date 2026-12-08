@@ -14,9 +14,14 @@ class QrScannerTest extends TestCase
 
         $response->assertOk()
             ->assertSee('id="btn-start-scan"', false)
-            ->assertSee('facingMode: "environment"', false)
-            ->assertSee('window.Html5Qrcode', false)
+            ->assertSee('x-data="qrScannerManager()"', false)
+            ->assertSee('id="qr-scanner-config"', false)
             ->assertSee('HTTPS', false);
+
+        $scannerModule = file_get_contents(resource_path('js/public/qr-scanner.js'));
+        $this->assertIsString($scannerModule);
+        $this->assertStringContainsString("facingMode: 'environment'", $scannerModule);
+        $this->assertStringContainsString('window.Html5Qrcode', $scannerModule);
     }
 
     public function test_https_forwarded_host_and_app_public_url_is_used_for_public_links(): void

@@ -1,3 +1,6 @@
+@php
+    $heroSearchVal = $welcomeFilters['search'] ?? (is_scalar(request('search')) ? (string) request('search') : '');
+@endphp
 <!-- Hero Section -->
 <section x-data="heroParallax()" @scroll.window.passive="onScroll()" class="bg-sasirangan-premium text-white pt-28 pb-20 sm:pt-36 sm:pb-28 md:pt-40 md:pb-32 relative overflow-hidden w-full transition-colors duration-300">
     <!-- Ambient Background Ornaments -->
@@ -24,9 +27,6 @@
         </p>
 
         <!-- Dynamic Global Search Dock -->
-        @php
-            $heroSearchVal = is_scalar(request('search')) ? (string) request('search') : '';
-        @endphp
         <div class="hero-enter w-full max-w-2xl px-2 sm:px-0" style="--hero-delay: 350ms" x-data="{ heroSearch: @js($heroSearchVal) }" @lowongan-search-sync.window="heroSearch = $event.detail ?? ''">
             <form action="{{ route('home') }}#lowongan" method="GET" class="relative w-full" id="search-form">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center p-2.5 bg-white dark:bg-gray-800 rounded-[2rem] shadow-xl shadow-slate-200/50 dark:shadow-2xl border border-slate-200/80 dark:border-gray-700/60 gap-2 sm:gap-0 transform transition-transform duration-300 focus-within:ring-2 focus-within:ring-teal-700 dark:focus-within:ring-teal-400 w-full">
@@ -52,21 +52,12 @@
                 <span class="text-teal-100 dark:text-teal-200 font-black uppercase tracking-wider text-[11px] flex items-center gap-1.5 shrink-0 pl-2 sm:pl-0">
                     <i class="fas fa-fire text-amber-300 dark:text-amber-400 text-xs"></i> Tren:
                 </span>
-                <a href="{{ route('home') }}?jurusan=Informatika#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    Informatika
-                </a>
-                <a href="{{ route('home') }}?jurusan=Akuntansi#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    Akuntansi
-                </a>
-                <a href="{{ route('home') }}?jurusan=Administrasi#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    Administrasi
-                </a>
-                <a href="{{ route('home') }}?jurusan=Desain#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    Desain
-                </a>
-                <a href="{{ route('home') }}?jurusan=SMK#lowongan" class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    Khusus SMK
-                </a>
+                @foreach($trendingTags as $tag)
+                    <a href="{{ route('home', ['jurusan' => $tag['query']]) }}#lowongan"
+                       class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        {{ $tag['label'] }}
+                    </a>
+                @endforeach
             </div>
         </div>
     </div>

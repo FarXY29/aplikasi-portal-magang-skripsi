@@ -838,3 +838,23 @@ select.appearance-none {
     appearance: none !important;
     background-image: none !important;
 }
+
+/* ==========================================================================
+   Public QR Scanner Viewfinder Styles
+   ========================================================================== */
+@keyframes laser-scan {
+    0% { top: 0%; }
+    50% { top: 100%; }
+    100% { top: 0%; }
+}
+
+.laser-line {
+    animation: laser-scan 2.8s ease-in-out infinite;
+}
+
+#qr-reader video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 1.5rem !important;
+}

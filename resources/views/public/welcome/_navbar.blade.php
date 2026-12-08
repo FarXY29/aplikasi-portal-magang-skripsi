@@ -1,9 +1,63 @@
-@props(['solid' => false])
 @php
+    $solid = (bool) ($solid ?? false);
+    $isOnWelcomePage = request()->routeIs('home', 'lowongan.index');
     $isScanQrActive = request()->routeIs('qr.scanner', 'certificate.verify', 'id_card.verify');
     $isTrackingActive = request()->routeIs('tracking.*');
+
+    $navItems = [
+        [
+            'href' => $isOnWelcomePage ? '#lowongan' : url('/#lowongan'),
+            'desktop_label' => 'Cari Lowongan',
+            'mobile_label' => 'Cari Lowongan Magang',
+            'icon' => 'fa-briefcase',
+            'icon_class' => 'bg-teal-50 dark:bg-teal-950/80 text-teal-600 dark:text-teal-400',
+            'active' => false,
+            'id' => null,
+            'same_page_anchor' => $isOnWelcomePage,
+        ],
+        [
+            'href' => $isOnWelcomePage ? '#langkah' : url('/#langkah'),
+            'desktop_label' => 'Alur Magang',
+            'mobile_label' => 'Alur Pendaftaran',
+            'icon' => 'fa-route',
+            'icon_class' => 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400',
+            'active' => false,
+            'id' => null,
+            'same_page_anchor' => $isOnWelcomePage,
+        ],
+        [
+            'href' => route('tracking.index'),
+            'desktop_label' => 'Lacak Permohonan',
+            'mobile_label' => 'Lacak Status Permohonan',
+            'icon' => 'fa-search-location',
+            'icon_class' => 'bg-teal-50 dark:bg-teal-950/80 text-teal-600 dark:text-teal-400',
+            'active' => $isTrackingActive,
+            'id' => null,
+            'same_page_anchor' => false,
+        ],
+        [
+            'href' => $isOnWelcomePage ? '#faq' : url('/#faq'),
+            'desktop_label' => 'FAQ',
+            'mobile_label' => 'FAQ & Bantuan',
+            'icon' => 'fa-circle-question',
+            'icon_class' => 'bg-sky-50 dark:bg-sky-950/80 text-sky-600 dark:text-sky-400',
+            'active' => false,
+            'id' => null,
+            'same_page_anchor' => $isOnWelcomePage,
+        ],
+        [
+            'href' => route('qr.scanner'),
+            'desktop_label' => 'Scan QR',
+            'mobile_label' => 'Scan QR Sertifikat',
+            'icon' => 'fa-qrcode',
+            'icon_class' => 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400',
+            'active' => $isScanQrActive,
+            'id' => 'scan-qr-btn',
+            'same_page_anchor' => false,
+        ],
+    ];
 @endphp
-<nav x-data="{ mobileMenuOpen: false, scrolled: {{ $solid ? 'true' : 'false' }} }" 
+<nav x-data="{ mobileMenuOpen: false, scrolled: {{ $solid ? 'true' : 'false' }} }"
      x-init="scrolled = {{ $solid ? 'true' : '((window.scrollY || window.pageYOffset) > 20)' }}"
      @unless($solid)
      @scroll.window="scrolled = ((window.scrollY || window.pageYOffset) > 20)"
@@ -24,20 +78,23 @@
                     <x-ui.application-logo class="w-8 h-8 sm:w-9 sm:h-9 fill-current text-teal-600 dark:text-teal-400" />
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-base sm:text-lg font-black leading-none tracking-tight uppercase transition-colors duration-300 font-display" 
+                    <span class="text-base sm:text-lg font-black leading-none tracking-tight uppercase transition-colors duration-300 font-display"
                           :class="scrolled ? 'text-slate-900 dark:text-white' : 'text-white group-hover:text-teal-200'">SiMagang</span>
-                    <span class="text-[9px] font-extrabold tracking-widest uppercase transition-colors duration-300 mt-1" 
+                    <span class="text-[9px] font-extrabold tracking-widest uppercase transition-colors duration-300 mt-1"
                           :class="scrolled ? 'text-teal-600 dark:text-teal-400' : 'text-teal-200 dark:text-teal-300'">Kota Banjarmasin</span>
                 </div>
             </a>
 
             <!-- Desktop Navigation Links -->
             <div class="hidden lg:flex items-center gap-5 xl:gap-8">
-                <a href="{{ url('/#lowongan') }}" class="text-sm font-bold tracking-wide transition-colors" :class="scrolled ? 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' : 'text-white/90 hover:text-white'">Cari Lowongan</a>
-                <a href="{{ url('/#langkah') }}" class="text-sm font-bold tracking-wide transition-colors" :class="scrolled ? 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' : 'text-white/90 hover:text-white'">Alur Magang</a>
-                <a href="{{ route('tracking.index') }}" class="text-sm font-bold tracking-wide transition-colors" :class="scrolled ? '{{ $isTrackingActive ? 'text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' }}' : '{{ $isTrackingActive ? 'text-teal-200' : 'text-white/90 hover:text-white' }}'">Lacak Permohonan</a>
-                <a href="{{ url('/#faq') }}" class="text-sm font-bold tracking-wide transition-colors" :class="scrolled ? 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' : 'text-white/90 hover:text-white'">FAQ</a>
-                <a href="{{ route('qr.scanner') }}" class="text-sm font-bold tracking-wide transition-colors" :class="scrolled ? '{{ $isScanQrActive ? 'text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' }}' : '{{ $isScanQrActive ? 'text-teal-200' : 'text-white/90 hover:text-white' }}'">Scan QR</a>
+                @foreach($navItems as $item)
+                    <a href="{{ $item['href'] }}"
+                       @if($item['same_page_anchor']) data-turbo="false" @endif
+                       class="text-sm font-bold tracking-wide transition-colors"
+                       :class="scrolled ? '{{ $item['active'] ? 'text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' }}' : '{{ $item['active'] ? 'text-teal-200' : 'text-white/90 hover:text-white' }}'">
+                        {{ $item['desktop_label'] }}
+                    </a>
+                @endforeach
 
                 <div class="h-5 w-[1px]" :class="scrolled ? 'bg-slate-200 dark:bg-gray-700' : 'bg-white/25'"></div>
 
@@ -64,8 +121,8 @@
             <!-- Mobile Drawer Button -->
             <div class="lg:hidden flex items-center gap-2">
                 <x-ui.theme-toggle class="p-2 text-slate-600 hover:text-teal-700 dark:text-gray-400 dark:hover:text-white rounded-xl bg-slate-100/80 dark:bg-white/10 border border-slate-200/60 dark:border-transparent" />
-                <button @click="mobileMenuOpen = !mobileMenuOpen" 
-                        type="button" 
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                        type="button"
                         :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
                         aria-controls="mobile-navigation-drawer"
                         :aria-label="mobileMenuOpen ? 'Tutup Menu Navigasi' : 'Buka Menu Navigasi'"
@@ -78,16 +135,16 @@
     </div>
 
     <!-- Mobile Drawer Side Overlay & Panel -->
-    <div x-show="mobileMenuOpen" 
-         x-cloak 
+    <div x-show="mobileMenuOpen"
+         x-cloak
          id="mobile-navigation-drawer"
-         class="fixed inset-0 z-50 lg:hidden overflow-hidden" 
-         role="dialog" 
+         class="fixed inset-0 z-50 lg:hidden overflow-hidden"
+         role="dialog"
          aria-modal="true"
          aria-label="Menu Navigasi Mobile">
-        
+
         <!-- Backdrop Overlay -->
-        <div x-show="mobileMenuOpen" 
+        <div x-show="mobileMenuOpen"
              x-transition:enter="transition-opacity ease-out duration-300"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
@@ -106,7 +163,7 @@
              x-transition:leave="transition ease-in duration-200 transform"
              x-transition:leave-start="opacity-100 translate-y-0"
              x-transition:leave-end="opacity-0 -translate-y-8">
-            
+
             <!-- Drawer Header -->
             <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100 dark:border-gray-800">
                 <div class="flex items-center gap-3">
@@ -125,55 +182,21 @@
 
             <!-- Drawer Links -->
             <div class="px-5 py-6 space-y-2 flex-grow">
-                <a href="{{ url('/#lowongan') }}" @click="mobileMenuOpen = false" class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 rounded-2xl hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400 transition active:scale-[0.99]">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/80 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-                            <i class="fas fa-briefcase text-xs"></i>
+                @foreach($navItems as $item)
+                    <a href="{{ $item['href'] }}"
+                       @if($item['id']) id="{{ $item['id'] }}" @endif
+                       @if($item['same_page_anchor']) data-turbo="false" @endif
+                       @click="mobileMenuOpen = false"
+                       class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold rounded-2xl transition active:scale-[0.99] {{ $item['active'] ? 'border-teal-500 text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/50 border shadow-2xs' : 'text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400' }}">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl {{ $item['active'] ? 'bg-teal-700 text-white' : $item['icon_class'] }} flex items-center justify-center">
+                                <i class="fas {{ $item['icon'] }} text-xs"></i>
+                            </div>
+                            <span>{{ $item['mobile_label'] }}</span>
                         </div>
-                        <span>Cari Lowongan Magang</span>
-                    </div>
-                    <i class="fas fa-chevron-right text-xs text-slate-400"></i>
-                </a>
-
-                <a href="{{ url('/#langkah') }}" @click="mobileMenuOpen = false" class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 rounded-2xl hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400 transition active:scale-[0.99]">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                            <i class="fas fa-route text-xs"></i>
-                        </div>
-                        <span>Alur Pendaftaran</span>
-                    </div>
-                    <i class="fas fa-chevron-right text-xs text-slate-400"></i>
-                </a>
-
-                <a href="{{ route('tracking.index') }}" @click="mobileMenuOpen = false" class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold rounded-2xl transition active:scale-[0.99] {{ $isTrackingActive ? 'border-teal-500 text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/50 border shadow-2xs' : 'text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400' }}">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl {{ $isTrackingActive ? 'bg-teal-700 text-white' : 'bg-teal-50 dark:bg-teal-950/80 text-teal-600 dark:text-teal-400' }} flex items-center justify-center">
-                            <i class="fas fa-search-location text-xs"></i>
-                        </div>
-                        <span>Lacak Status Permohonan</span>
-                    </div>
-                    <i class="fas fa-chevron-right text-xs {{ $isTrackingActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400' }}"></i>
-                </a>
-
-                <a href="{{ url('/#faq') }}" @click="mobileMenuOpen = false" class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 rounded-2xl hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400 transition active:scale-[0.99]">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/80 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                            <i class="fas fa-circle-question text-xs"></i>
-                        </div>
-                        <span>FAQ & Bantuan</span>
-                    </div>
-                    <i class="fas fa-chevron-right text-xs text-slate-400"></i>
-                </a>
-
-                <a href="{{ route('qr.scanner') }}" id="scan-qr-btn" @click="mobileMenuOpen = false" class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold rounded-2xl transition active:scale-[0.99] {{ $isScanQrActive ? 'border-teal-500 text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/50 border shadow-2xs' : 'text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400' }}">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl {{ $isScanQrActive ? 'bg-teal-700 text-white' : 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400' }} flex items-center justify-center">
-                            <i class="fas fa-qrcode text-xs"></i>
-                        </div>
-                        <span>Scan QR Sertifikat</span>
-                    </div>
-                    <i class="fas fa-chevron-right text-xs {{ $isScanQrActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400' }}"></i>
-                </a>
+                        <i class="fas fa-chevron-right text-xs {{ $item['active'] ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400' }}"></i>
+                    </a>
+                @endforeach
             </div>
 
             <!-- Drawer Auth & Action Footer -->
