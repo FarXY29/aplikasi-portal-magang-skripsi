@@ -86,7 +86,7 @@
                     <span id="live-minutes">00</span>
                     <span class="text-teal-400 animate-pulse">:</span>
                     <span id="live-seconds" class="text-teal-400 text-4xl sm:text-5xl">00</span>
-                    <span class="text-xs font-bold text-slate-400 ml-2 self-end mb-2">WIB</span>
+                    <span class="text-xs font-bold text-slate-400 ml-2 self-end mb-2">WITA</span>
                 </div>
             </div>
 
