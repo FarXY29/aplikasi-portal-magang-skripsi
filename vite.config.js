@@ -69,7 +69,9 @@ export default defineConfig(({ mode }) => {
             laravel({
                 input: [
                     'resources/css/app.css',
+                    'resources/css/kiosk.css',
                     'resources/js/app.js',
+                    'resources/js/kiosk/presensi.js',
                     'resources/js/peserta/apply-form.js',
                     'resources/js/peserta/dashboard.js',
                     'resources/js/peserta/logbook.js',

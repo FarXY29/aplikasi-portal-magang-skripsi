@@ -97,4 +97,48 @@ class KioskPresensiTest extends TestCase
 
         $this->assertEquals($before->toDateTimeString(), $this->instansi->fresh()->updated_at->toDateTimeString());
     }
+
+    public function test_kiosk_renders_consistent_wita_schedule_and_extracted_assets(): void
+    {
+        $response = $this->get(route('kiosk.presensi.public', $this->instansi->kiosk_token));
+
+        $response->assertOk();
+        $response->assertSee('07:30 WITA');
+        $response->assertSee('16:00 WITA');
+        $response->assertDontSee('WIB');
+        $response->assertSee('data-kiosk-root', false);
+        $response->assertSee('data-timezone="Asia/Makassar"', false);
+        $response->assertSee('id="qr-offline-banner"', false);
+        $response->assertDontSee('onclick="toggleFullScreen()"', false);
+        $response->assertDontSee('<style>', false);
+    }
+
+    public function test_kiosk_dashboard_link_visibility_matches_authentication_role(): void
+    {
+        $dashboardUrl = route('dinas.dashboard');
+
+        $this->get(route('kiosk.presensi.public', $this->instansi->kiosk_token))
+            ->assertOk()
+            ->assertDontSee($dashboardUrl, false);
+
+        $this->actingAs($this->adminUser)
+            ->get(route('dinas.kiosk.presensi'))
+            ->assertOk()
+            ->assertSee($dashboardUrl, false);
+    }
+
+    public function test_kiosk_controller_passes_structured_view_data(): void
+    {
+        $response = $this->get(route('kiosk.presensi.public', $this->instansi->kiosk_token));
+
+        $response->assertOk();
+        $response->assertViewHas('kiosk', function (array $kiosk): bool {
+            return $kiosk['timezone'] === 'Asia/Makassar'
+                && $kiosk['timezone_label'] === 'WITA'
+                && $kiosk['interval'] === 30
+                && $kiosk['radius_absen'] === 50
+                && $kiosk['can_access_dashboard'] === false
+                && count($kiosk['instructions']) === 3;
+        });
+    }
 }

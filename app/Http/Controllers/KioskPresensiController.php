@@ -1,12 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Models\Instansi;
 use App\Services\Attendance\DynamicQrService;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
+use Illuminate\View\View;
 
 class KioskPresensiController extends Controller
 {
@@ -17,7 +22,7 @@ class KioskPresensiController extends Controller
     /**
      * Tampilkan halaman Kiosk Standalone untuk Monitor/TV/Tablet kantor instansi.
      */
-    public function showKiosk(Request $request, ?string $kiosk_token = null)
+    public function showKiosk(Request $request, ?string $kiosk_token = null): View
     {
         $instansi = $this->resolveInstansi($request, $kiosk_token);
 
@@ -37,13 +42,15 @@ class KioskPresensiController extends Controller
             ['kiosk_token' => $instansi->kiosk_token]
         );
 
-        return view('kiosk.presensi', compact('instansi', 'tokenData', 'qrSvg', 'liveQrSignedUrl'));
+        $kiosk = $this->buildViewData($instansi, $tokenData, $liveQrSignedUrl);
+
+        return view('kiosk.presensi', compact('instansi', 'tokenData', 'qrSvg', 'liveQrSignedUrl', 'kiosk'));
     }
 
     /**
      * API Fetch live dynamic QR code baru (JSON).
      */
-    public function fetchLiveQr(Request $request, ?string $kiosk_token = null)
+    public function fetchLiveQr(Request $request, ?string $kiosk_token = null): JsonResponse
     {
         $instansi = $this->resolveInstansi($request, $kiosk_token);
 
@@ -58,6 +65,80 @@ class KioskPresensiController extends Controller
             'expires_at' => $tokenData['expires_at'],
             'server_time' => $tokenData['server_time'],
         ]);
+    }
+
+    /**
+     * Siapkan data tampilan terstruktur agar Blade tetap bersih dan bebas logika bisnis.
+     *
+     * @param  array{token: string, interval: int, step: int, remaining_seconds: int, expires_at: int, server_time: int}  $tokenData
+     * @return array<string, mixed>
+     */
+    private function buildViewData(Instansi $instansi, array $tokenData, string $liveQrSignedUrl): array
+    {
+        $timezone = (string) config('app.timezone', 'Asia/Makassar');
+        $timezoneLabel = $this->resolveTimezoneLabel($timezone);
+        $interval = max(1, (int) ($tokenData['interval'] ?? DynamicQrService::ROTATION_INTERVAL));
+        $remainingSeconds = max(0, (int) $tokenData['remaining_seconds']);
+        $progressPercent = round(max(0, min(100, ($remainingSeconds / $interval) * 100)), 2);
+
+        $user = Auth::user();
+        $canAccessDashboard = $user !== null && $user->hasPortalRole(['admin_instansi', 'pembimbing_lapangan']);
+
+        $fetchUrl = ! empty($instansi->kiosk_token)
+            ? $liveQrSignedUrl
+            : route('dinas.kiosk.live_qr.auth', [], false);
+
+        return [
+            'can_access_dashboard' => $canAccessDashboard,
+            'dashboard_url' => $canAccessDashboard ? route('dinas.dashboard') : null,
+            'fetch_url' => $fetchUrl,
+            'timezone' => $timezone,
+            'timezone_label' => $timezoneLabel,
+            'initial_date' => Carbon::now($timezone)->locale('id')->translatedFormat('l, d F Y'),
+            'jam_masuk' => Carbon::parse($instansi->jam_mulai_masuk ?? '07:30')->format('H:i'),
+            'jam_pulang' => Carbon::parse($instansi->jam_mulai_pulang ?? '16:00')->format('H:i'),
+            'radius_absen' => (int) ($instansi->radius_absen ?? 100),
+            'interval' => $interval,
+            'remaining_seconds' => $remainingSeconds,
+            'progress_percent' => $progressPercent,
+            'server_time' => (int) $tokenData['server_time'],
+            'instructions' => [
+                [
+                    'icon' => 'fa-mobile-screen-button',
+                    'title' => '1. Buka Portal Peserta',
+                    'prefix' => 'Login ke akun magang Anda melalui browser HP dan buka menu ',
+                    'highlight' => 'Dashboard Peserta',
+                    'suffix' => '.',
+                ],
+                [
+                    'icon' => 'fa-qrcode',
+                    'title' => '2. Pindai Kode QR',
+                    'prefix' => 'Klik tombol ',
+                    'highlight' => 'Absen Datang / Pulang',
+                    'suffix' => ' untuk membuka kamera dan scan kode dinamis di layar ini.',
+                ],
+                [
+                    'icon' => 'fa-shield-halved',
+                    'title' => '3. Kehadiran Tervalidasi',
+                    'prefix' => 'Sistem memvalidasi koordinat GPS kantor & token keamanan secara instan dalam 1 klik.',
+                    'highlight' => null,
+                    'suffix' => null,
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Konversi nama timezone IANA Indonesia ke singkatan tampilan lokal.
+     */
+    private function resolveTimezoneLabel(string $timezone): string
+    {
+        return match ($timezone) {
+            'Asia/Jakarta', 'Asia/Pontianak' => 'WIB',
+            'Asia/Makassar' => 'WITA',
+            'Asia/Jayapura' => 'WIT',
+            default => Carbon::now($timezone)->format('T'),
+        };
     }
 
     /**
