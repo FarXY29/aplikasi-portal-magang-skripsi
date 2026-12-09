@@ -12,8 +12,11 @@ class DatabaseBackup extends Model
 
     protected $fillable = [
         'requested_by',
+        'type',
         'filename',
         'stored_path',
+        'file_size_bytes',
+        'checksum_sha256',
         'status',
         'error_message',
         'completed_at',
@@ -21,6 +24,7 @@ class DatabaseBackup extends Model
     ];
 
     protected $casts = [
+        'file_size_bytes' => 'integer',
         'completed_at' => 'datetime',
         'expires_at' => 'datetime',
     ];
@@ -45,17 +49,23 @@ class DatabaseBackup extends Model
 
     public function getFileSizeAttribute(): ?string
     {
-        if ($this->stored_path && Storage::disk('private')->exists($this->stored_path)) {
+        $bytes = $this->file_size_bytes;
+
+        if ($bytes === null && $this->stored_path && Storage::disk('private')->exists($this->stored_path)) {
             $bytes = Storage::disk('private')->size($this->stored_path);
-            if ($bytes < 1024) {
-                return $bytes.' B';
-            } elseif ($bytes < 1048576) {
-                return round($bytes / 1024, 1).' KB';
-            } else {
-                return round($bytes / 1048576, 2).' MB';
-            }
         }
 
-        return null;
+        if ($bytes === null) {
+            return null;
+        }
+
+        if ($bytes < 1024) {
+            return $bytes.' B';
+        }
+        if ($bytes < 1048576) {
+            return round($bytes / 1024, 1).' KB';
+        }
+
+        return round($bytes / 1048576, 2).' MB';
     }
 }

@@ -29,6 +29,11 @@ class Attendance extends Model
         'fraud_status',
     ];
 
+    protected $casts = [
+        'date' => 'date',
+        'risk_score' => 'integer',
+    ];
+
     public function application()
     {
         return $this->belongsTo(Application::class);

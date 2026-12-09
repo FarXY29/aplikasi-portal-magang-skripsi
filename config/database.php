@@ -20,6 +20,10 @@ return [
 
     'slow_query_threshold_ms' => (int) env('DB_SLOW_QUERY_MS', 500),
 
+    'scheduled_backup_enabled' => (bool) env('DB_SCHEDULED_BACKUP_ENABLED', false),
+
+    'backup_retention_days' => (int) env('DB_BACKUP_RETENTION_DAYS', 14),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections

@@ -122,8 +122,8 @@ class MaintenanceRegressionTest extends TestCase
 
         $this->assertSame('diterima', $waiting->status_value);
         // Durasi dipertahankan (14 hari), mulai sehari setelah peserta sebelumnya selesai.
-        $this->assertSame($expectedStart, $waiting->tanggal_mulai);
-        $this->assertSame($expectedEnd, $waiting->tanggal_selesai);
+        $this->assertSame($expectedStart, $waiting->tanggal_mulai->toDateString());
+        $this->assertSame($expectedEnd, $waiting->tanggal_selesai->toDateString());
     }
 
     public function test_failed_promotion_leaves_candidate_untouched(): void
@@ -150,8 +150,8 @@ class MaintenanceRegressionTest extends TestCase
         $waiting->refresh();
 
         $this->assertSame('menunggu', $waiting->status_value);
-        $this->assertSame($waitingStart, $waiting->tanggal_mulai);
-        $this->assertSame($waitingEnd, $waiting->tanggal_selesai);
+        $this->assertSame($waitingStart, $waiting->tanggal_mulai->toDateString());
+        $this->assertSame($waitingEnd, $waiting->tanggal_selesai->toDateString());
     }
 
     // --- Step 3: invalidasi cache pencocokan jurusan ---

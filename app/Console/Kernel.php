@@ -15,6 +15,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('internship:complete-expired')->daily();
         $schedule->command('app:send-ending-notifications')->dailyAt('08:00');
         $schedule->command('backups:prune')->hourly();
+        if (config('database.scheduled_backup_enabled', false)) {
+            $schedule->command('backups:scheduled')->dailyAt('01:30');
+        }
 
         // Pembersihan berkala untuk menjaga ukuran database tetap ramping
         $schedule->command('auth:clear-resets')->everyFifteenMinutes();

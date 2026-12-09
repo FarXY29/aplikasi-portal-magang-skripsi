@@ -46,6 +46,10 @@ class Application extends Model
 
     protected $casts = [
         'status' => ApplicationStatus::class,
+        'tanggal_mulai' => 'date',
+        'tanggal_selesai' => 'date',
+        'canceled_at' => 'datetime',
+        'is_automatic_placement' => 'boolean',
     ];
 
     // Event Boot
@@ -56,9 +60,11 @@ class Application extends Model
         static::creating(function ($model) {
             if (empty($model->nomor_registrasi)) {
                 $prefix = 'REG-'.now()->format('Ym').'-';
+                $attempts = 0;
                 do {
-                    $regNumber = $prefix.strtoupper(Str::random(5));
-                } while (static::where('nomor_registrasi', $regNumber)->exists());
+                    $regNumber = $prefix.strtoupper(Str::random(8));
+                    $attempts++;
+                } while ($attempts < 10 && static::withTrashed()->where('nomor_registrasi', $regNumber)->exists());
                 $model->nomor_registrasi = $regNumber;
             }
 
