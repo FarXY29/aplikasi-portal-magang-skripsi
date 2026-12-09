@@ -119,6 +119,10 @@ class LowonganController extends Controller
     {
         $loker = InternshipPosition::where('id', $id)->where('instansi_id', Auth::user()->instansi_id)->firstOrFail();
         $this->authorize('manage', $loker);
+        if ($loker->hasProtectedRecords()) {
+            return back()->with('error', 'Lowongan tidak dapat dihapus karena masih memiliki peserta magang aktif atau sertifikat yang telah diterbitkan.');
+        }
+
         $loker->delete();
 
         Cache::forget('landing_page_stats_v3');

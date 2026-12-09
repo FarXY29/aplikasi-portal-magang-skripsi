@@ -73,6 +73,10 @@ class PembimbingLapanganController extends Controller
             ->where('instansi_id', Auth::user()->instansi_id)
             ->portalRole('pembimbing_lapangan')
             ->firstOrFail();
+        if ($user->hasProtectedRecords()) {
+            return back()->with('error', 'Pembimbing lapangan tidak dapat dihapus karena masih membimbing peserta magang aktif.');
+        }
+
         $user->delete();
 
         return back()->with('success', 'Akun pembimbing_lapangan dihapus.');

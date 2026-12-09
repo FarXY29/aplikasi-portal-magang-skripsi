@@ -6,11 +6,12 @@ use App\Enums\ApplicationStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Application extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -81,6 +82,10 @@ class Application extends Model
         });
 
         static::deleting(function ($application) {
+            if (! $application->isForceDeleting()) {
+                return;
+            }
+
             $application->logs()->delete();
             $application->attendances()->delete();
             $application->timelines()->delete();
@@ -88,6 +93,18 @@ class Application extends Model
                 $application->certificate->delete();
             }
         });
+    }
+
+    /**
+     * Cek apakah lamaran sedang aktif magang atau memiliki sertifikat aktif.
+     */
+    public function hasProtectedRecords(): bool
+    {
+        if ($this->status_value === 'diterima') {
+            return true;
+        }
+
+        return $this->certificate()->where('status', 'active')->exists();
     }
 
     public function user()

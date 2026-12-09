@@ -169,6 +169,10 @@ class InstansiController extends Controller
     public function destroy($id)
     {
         $instansi = Instansi::findOrFail($id);
+        if ($instansi->hasProtectedRecords()) {
+            return back()->with('error', 'Instansi tidak dapat dihapus karena masih memiliki peserta magang aktif atau sertifikat yang telah diterbitkan.');
+        }
+
         $instansi->delete();
 
         return back()->with('success', 'Data INSTANSI dan Akun Admin terkait telah dihapus.');

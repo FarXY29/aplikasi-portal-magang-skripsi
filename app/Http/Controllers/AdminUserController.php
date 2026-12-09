@@ -148,6 +148,10 @@ class AdminUserController extends Controller
         if (auth()->id() == $user->id) {
             return back()->with('error', 'Anda tidak bisa menghapus akun sendiri!');
         }
+        if ($user->hasProtectedRecords()) {
+            return back()->with('error', 'Pengguna tidak dapat dihapus karena masih memiliki riwayat magang aktif atau sertifikat yang telah diterbitkan.');
+        }
+
         $user->delete();
 
         return back()->with('success', 'Pengguna telah dihapus.');

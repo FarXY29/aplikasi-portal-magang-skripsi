@@ -112,6 +112,12 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->hasProtectedRecords()) {
+            return back()->withErrors([
+                'password' => 'Akun tidak dapat dihapus karena masih memiliki magang aktif atau sertifikat yang telah diterbitkan.',
+            ], 'userDeletion');
+        }
+
         Auth::logout();
 
         $user->delete();
