@@ -24,6 +24,12 @@ return [
 
     'backup_retention_days' => (int) env('DB_BACKUP_RETENTION_DAYS', 14),
 
+    'prune_enabled' => (bool) env('DB_PRUNE_ENABLED', false),
+
+    'prune_clean_attempts_days' => (int) env('DB_PRUNE_CLEAN_ATTEMPTS_DAYS', 180),
+
+    'prune_read_notifications_days' => (int) env('DB_PRUNE_READ_NOTIFICATIONS_DAYS', 90),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections

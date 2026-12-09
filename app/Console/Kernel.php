@@ -23,6 +23,13 @@ class Kernel extends ConsoleKernel
         $schedule->command('auth:clear-resets')->everyFifteenMinutes();
         $schedule->command('queue:prune-failed --hours=168')->weekly();
         $schedule->command('queue:prune-batches --hours=168')->weekly();
+
+        if (config('database.prune_enabled', false)) {
+            $schedule->command('model:prune', [
+                '--model' => [\App\Models\AttendanceAttempt::class],
+            ])->dailyAt('02:30');
+            $schedule->command('notifications:prune')->weeklyOn(0, '03:00');
+        }
     }
 
     /**
