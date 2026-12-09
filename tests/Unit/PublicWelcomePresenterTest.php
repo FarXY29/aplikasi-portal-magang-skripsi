@@ -113,9 +113,9 @@ class PublicWelcomePresenterTest extends TestCase
             'kuota' => 2,
             'required_major' => 'SMK RPL / S1 Informatika',
             'deskripsi' => '<p>Membangun aplikasi <strong>internal</strong></p><script>alert(1)</script>',
-            'persyaratan' => '<ul><li>Laptop pribadi</li></ul><script>evil()</script>',
             'batas_daftar' => now()->addDays(3)->format('Y-m-d'),
         ]);
+        $position->persyaratan = '<ul><li>Laptop pribadi</li></ul><script>evil()</script>';
         $position->id = 42;
         $position->setRelation('instansi', $instansi);
         $position->setRelation('requiredMajorCategory', $category);

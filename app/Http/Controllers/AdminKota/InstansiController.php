@@ -78,7 +78,6 @@ class InstansiController extends Controller
                 'password' => Hash::make($request->password_admin),
                 'role' => 'admin_instansi',
                 'instansi_id' => $instansi->id,
-                'email_verified_at' => now(),
             ]);
             $adminUser->syncPrimaryRole();
 
@@ -156,7 +155,6 @@ class InstansiController extends Controller
                     'password' => Hash::make($request->password_admin),
                     'role' => 'admin_instansi',
                     'instansi_id' => $instansi->id,
-                    'email_verified_at' => now(),
                 ]);
                 $adminUser->syncPrimaryRole();
             }

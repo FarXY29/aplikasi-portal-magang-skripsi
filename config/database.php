@@ -18,6 +18,8 @@ return [
 
     'default' => env('DB_CONNECTION', 'mysql'),
 
+    'slow_query_threshold_ms' => (int) env('DB_SLOW_QUERY_MS', 500),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections

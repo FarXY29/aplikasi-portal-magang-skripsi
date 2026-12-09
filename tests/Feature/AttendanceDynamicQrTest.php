@@ -56,8 +56,8 @@ class AttendanceDynamicQrTest extends TestCase
             'email' => 'peserta.uji@example.com',
             'password' => bcrypt('password'),
             'role' => 'peserta',
-            'email_verified_at' => now(),
         ]);
+        $this->peserta->forceFill(['email_verified_at' => now()])->save();
 
         $this->application = Application::create([
             'user_id' => $this->peserta->id,

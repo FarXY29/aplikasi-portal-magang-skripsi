@@ -84,7 +84,6 @@ class RoleAdminKotaTest extends TestCase
             'judul_posisi' => 'Staff Pengajar Test',
             'kuota' => 2,
             'deskripsi' => 'Deskripsi',
-            'persyaratan' => 'Syarat',
             'status' => 'buka',
         ]);
 
@@ -111,7 +110,7 @@ class RoleAdminKotaTest extends TestCase
             'nomor_sertifikat' => 'CERT-TEST-001',
             'token_verifikasi' => 'tokentest123456',
             'signer_name' => 'Kepala Dinas Test',
-            'issue_date' => now(),
+            'published_at' => now(),
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.certificates.show', $cert->id));

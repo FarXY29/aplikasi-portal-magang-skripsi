@@ -73,7 +73,6 @@ class AllPdfReportsRenderingTest extends TestCase
             'instansi_id' => $this->instansi->id,
             'judul_posisi' => 'Web Developer',
             'deskripsi' => 'Pengembangan portal',
-            'persyaratan' => 'PHP, Laravel',
             'kuota' => 5,
             'status' => 'buka',
         ]);
