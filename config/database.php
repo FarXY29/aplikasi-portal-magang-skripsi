@@ -121,6 +121,10 @@ return [
 
     'migrations' => 'migrations',
 
+    'prune_enabled' => env('PRUNE_ENABLED', false),
+    'prune_clean_attempts_days' => env('PRUNE_CLEAN_ATTEMPTS_DAYS', 180),
+    'prune_audit_logs_days' => env('PRUNE_AUDIT_LOGS_DAYS', 365),
+
     /*
     |--------------------------------------------------------------------------
     | Redis Databases

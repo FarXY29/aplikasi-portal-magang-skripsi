@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminInstansi\LowonganRequest;
 use App\Models\InternshipPosition;
 use App\Models\MajorCategory;
+use App\Services\AuditLogService;
 use App\Services\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\Cache;
 
 class LowonganController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $auditLogService
+    ) {}
+
     public function indexLowongan(Request $request)
     {
         $instansiId = Auth::user()->instansi_id;
@@ -55,7 +60,7 @@ class LowonganController extends Controller
             $requiredMajor = $category->name;
         }
 
-        InternshipPosition::create([
+        $position = InternshipPosition::create([
             'instansi_id' => Auth::user()->instansi_id,
             'judul_posisi' => $request->judul_posisi,
             'required_major_category_id' => $request->required_major_category_id,
@@ -64,6 +69,13 @@ class LowonganController extends Controller
             'kuota' => $request->kuota,
             'batas_daftar' => $request->batas_daftar,
             'status' => 'buka',
+        ]);
+
+        $this->auditLogService->record('lowongan.created', $position, [
+            'judul_posisi' => $position->judul_posisi,
+            'instansi_id' => $position->instansi_id,
+            'kuota' => $position->kuota,
+            'batas_daftar' => $position->batas_daftar,
         ]);
 
         Cache::forget('landing_page_stats_v3');
@@ -100,6 +112,8 @@ class LowonganController extends Controller
             $requiredMajor = $category->name;
         }
 
+        $before = $loker->only(['judul_posisi', 'required_major_category_id', 'required_major', 'kuota', 'batas_daftar', 'status']);
+
         $loker->update([
             'judul_posisi' => $request->judul_posisi,
             'required_major_category_id' => $request->required_major_category_id,
@@ -109,6 +123,17 @@ class LowonganController extends Controller
             'batas_daftar' => $request->batas_daftar,
             'status' => $request->status,
         ]);
+
+        $changes = $this->auditLogService->diff(
+            $before,
+            $loker->only(['judul_posisi', 'required_major_category_id', 'required_major', 'kuota', 'batas_daftar', 'status'])
+        );
+
+        $this->auditLogService->record('lowongan.updated', $loker, array_filter([
+            'judul_posisi' => $loker->judul_posisi,
+            'instansi_id' => $loker->instansi_id,
+            'changes' => $changes,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         Cache::forget('landing_page_stats_v3');
 
@@ -123,7 +148,14 @@ class LowonganController extends Controller
             return back()->with('error', 'Lowongan tidak dapat dihapus karena masih memiliki peserta magang aktif atau sertifikat yang telah diterbitkan.');
         }
 
+        $snapshot = [
+            'judul_posisi' => $loker->judul_posisi,
+            'instansi_id' => $loker->instansi_id,
+        ];
+        $deletedLoker = $loker;
         $loker->delete();
+
+        $this->auditLogService->recordDeleted('lowongan.deleted', $deletedLoker, $snapshot);
 
         Cache::forget('landing_page_stats_v3');
 

@@ -136,9 +136,9 @@ class PembimbingLapanganController extends Controller
 
     // --- FITUR BARU: PENILAIAN AKHIR ---
 
-    public function simpanNilai(Request $request, $id, ApplicationLifecycleService $lifecycleService)
+    public function simpanNilai(Request $request, $id, ApplicationLifecycleService $lifecycleService, AuditLogService $auditLogService)
     {
-        $app = Application::findOrFail($id);
+        $app = Application::with('user')->findOrFail($id);
         $this->authorize('grade', $app);
 
         // 1. Validasi Input
@@ -158,12 +158,39 @@ class PembimbingLapanganController extends Controller
         $rataRata = round($total / 5, 2);
         $predikat = Application::predikatFor($rataRata);
 
+        $before = $app->only([
+            'nilai_kerajinan',
+            'nilai_disiplin',
+            'nilai_adaptasi',
+            'nilai_kreatifitas',
+            'nilai_skill_pengetahuan',
+            'nilai_rata_rata',
+            'predikat',
+        ]);
+
         // 3. Simpan ke Database
         $app->update(array_merge($validated, [
             'nilai_rata_rata' => $rataRata,
             'nilai_angka' => $rataRata,
             'predikat' => $predikat,
         ]));
+
+        $changes = $auditLogService->diff($before, $app->only([
+            'nilai_kerajinan',
+            'nilai_disiplin',
+            'nilai_adaptasi',
+            'nilai_kreatifitas',
+            'nilai_skill_pengetahuan',
+            'nilai_rata_rata',
+            'predikat',
+        ]));
+
+        $auditLogService->record('application.graded', $app, array_filter([
+            'target_name' => $app->user?->name,
+            'nilai_rata_rata' => $rataRata,
+            'predikat' => $predikat,
+            'changes' => $changes,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         if ($app->status_value !== 'selesai') {
             $lifecycleService->markAsFinished($app);

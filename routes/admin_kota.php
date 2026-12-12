@@ -15,6 +15,8 @@ Route::middleware(['auth', 'role:admin_kota'])->prefix('admin')->name('admin.')-
     Route::get('/dashboard', [AdminKotaDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/audit-trail', [AuditLogController::class, 'index'])->name('audit_trail');
+    Route::get('/audit-trail/export-csv', [AuditLogController::class, 'exportCsv'])->name('audit_trail.export_csv');
+    Route::get('/audit-trail/export-pdf', [AuditLogController::class, 'exportPdf'])->name('audit_trail.export_pdf');
 
     // Data Master Instansi / OPD
     Route::get('/instansi', [AdminKotaInstansiController::class, 'indexInstansi'])->name('instansi.index');

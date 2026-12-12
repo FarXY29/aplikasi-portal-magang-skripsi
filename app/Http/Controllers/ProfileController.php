@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Major;
 use App\Models\MajorCategory;
 use App\Models\User;
+use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,9 +47,10 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, AuditLogService $auditLogService): RedirectResponse
     {
         $user = $request->user();
+        $before = $user->only(['name', 'email', 'phone', 'nik', 'asal_instansi', 'major', 'major_id', 'nim', 'alamat']);
         $validated = $request->validated();
 
         // Amankan photo & signature agar tidak ter-overwrite null saat fill()
@@ -98,13 +100,28 @@ class ProfileController extends Controller
 
         $user->save();
 
+        $changes = $auditLogService->diff(
+            $before,
+            $user->only(['name', 'email', 'phone', 'nik', 'asal_instansi', 'major', 'major_id', 'nim', 'alamat'])
+        );
+
+        if ($changes !== [] || $request->hasFile('photo') || $request->hasFile('signature')) {
+            $auditLogService->record('profile.updated', $user, array_filter([
+                'target_name' => $user->name,
+                'email' => $user->email,
+                'changes' => $changes,
+                'photo_updated' => $request->hasFile('photo') ? true : null,
+                'signature_updated' => $request->hasFile('signature') ? true : null,
+            ], fn (mixed $v): bool => $v !== null && $v !== []));
+        }
+
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, AuditLogService $auditLogService): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
@@ -117,6 +134,17 @@ class ProfileController extends Controller
                 'password' => 'Akun tidak dapat dihapus karena masih memiliki magang aktif atau sertifikat yang telah diterbitkan.',
             ], 'userDeletion');
         }
+
+        $auditLogService->recordDeleted(
+            action: 'profile.deleted',
+            deletedModel: $user,
+            metadata: [
+                'target_name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->getPrimaryPortalRole() ?? $user->role,
+            ],
+            userId: (int) $user->getKey(),
+        );
 
         Auth::logout();
 

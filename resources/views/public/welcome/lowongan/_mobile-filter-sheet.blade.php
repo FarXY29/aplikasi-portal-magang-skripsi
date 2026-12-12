@@ -5,7 +5,8 @@
          @keydown.escape.window="closeMobileFilter()"
          class="fixed inset-0 z-[9998] sm:hidden overflow-hidden"
          role="dialog"
-         aria-modal="true">
+         aria-modal="true"
+         aria-labelledby="mobile-filter-title">
 
         <!-- Backdrop Overlay -->
         <div x-show="mobileFilterOpen"
@@ -37,9 +38,9 @@
                         <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-400 flex items-center justify-center shadow-2xs">
                             <i class="fas fa-sliders text-xs"></i>
                         </div>
-                        <h3 class="text-base font-black text-slate-800 dark:text-white font-display">Filter Lowongan</h3>
+                        <h3 id="mobile-filter-title" class="text-base font-black text-slate-800 dark:text-white font-display">Filter Lowongan</h3>
                     </div>
-                    <button @click="closeMobileFilter()" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 flex items-center justify-center active:scale-95 transition">
+                    <button @click="closeMobileFilter()" type="button" aria-label="Tutup panel filter" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 flex items-center justify-center active:scale-95 transition">
                         <i class="fas fa-times text-xs"></i>
                     </button>
                 </div>
@@ -74,10 +75,10 @@
 
                 <!-- Select Instansi -->
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
+                    <label for="mobile-filter-instansi" class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
                         Instansi / Dinas
                     </label>
-                    <select x-model="tempFilter.instansi_id" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 dark:[color-scheme:dark]">
+                    <select id="mobile-filter-instansi" x-model="tempFilter.instansi_id" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 dark:[color-scheme:dark]">
                         <option value="">Semua Instansi</option>
                         @foreach($instansis as $instansi)
                             <option value="{{ $instansi->id }}">{{ $instansi->nama_dinas }}</option>
@@ -87,10 +88,10 @@
 
                 <!-- Select Rumpun Keilmuan -->
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
+                    <label for="mobile-filter-rumpun" class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
                         Rumpun Keilmuan
                     </label>
-                    <select x-model="tempFilter.major_category_id" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 dark:[color-scheme:dark]">
+                    <select id="mobile-filter-rumpun" x-model="tempFilter.major_category_id" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 dark:[color-scheme:dark]">
                         <option value="">Semua Rumpun Keilmuan</option>
                         @foreach($majorCategories as $cat)
                             <option value="{{ $cat->id }}">{{ $cat->name }} ({{ $cat->code }})</option>
@@ -100,18 +101,18 @@
 
                 <!-- Input Jurusan Mobile -->
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
+                    <label for="mobile-filter-jurusan" class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
                         Jurusan / Program Studi
                     </label>
-                    <input type="text" x-model="tempFilter.jurusan" placeholder="Contoh: Teknik Komputer..." class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500">
+                    <input id="mobile-filter-jurusan" type="text" x-model="tempFilter.jurusan" placeholder="Contoh: Teknik Komputer..." class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500">
                 </div>
 
                 <!-- Select Urutan Mobile -->
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
+                    <label for="mobile-filter-sort" class="block text-xs font-extrabold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-2">
                         Urutkan Hasil
                     </label>
-                    <select x-model="tempFilter.sort" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 dark:[color-scheme:dark]">
+                    <select id="mobile-filter-sort" x-model="tempFilter.sort" class="w-full px-4 py-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-xs font-bold text-slate-800 dark:text-gray-100 focus:ring-2 focus:ring-teal-500 dark:[color-scheme:dark]">
                         @foreach($sortOptions as $option)
                             <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
                         @endforeach

@@ -27,22 +27,37 @@
         </p>
 
         <!-- Dynamic Global Search Dock -->
-        <div class="hero-enter w-full max-w-2xl px-2 sm:px-0" style="--hero-delay: 350ms" x-data="{ heroSearch: @js($heroSearchVal) }" @lowongan-search-sync.window="heroSearch = $event.detail ?? ''">
-            <form action="{{ route('home') }}#lowongan" method="GET" class="relative w-full" id="search-form">
+        <div class="hero-enter w-full max-w-2xl px-2 sm:px-0"
+             style="--hero-delay: 350ms"
+             x-data="{
+                 heroSearch: @js($heroSearchVal),
+                 submitHero() {
+                     $dispatch('lowongan-hero-search', { search: this.heroSearch });
+                 },
+                 clearHero() {
+                     this.heroSearch = '';
+                     $dispatch('lowongan-hero-search', { search: '' });
+                 },
+                 pickTrend(tag) {
+                     $dispatch('lowongan-trending-select', { jurusan: tag });
+                 }
+             }"
+             @lowongan-search-sync.window="heroSearch = $event.detail ?? ''">
+            <form action="{{ route('home') }}#lowongan" method="GET" role="search" @submit.prevent="submitHero()" class="relative w-full" id="search-form">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center p-2.5 bg-white dark:bg-gray-800 rounded-[2rem] shadow-xl shadow-slate-200/50 dark:shadow-2xl border border-slate-200/80 dark:border-gray-700/60 gap-2 sm:gap-0 transform transition-transform duration-300 focus-within:ring-2 focus-within:ring-teal-700 dark:focus-within:ring-teal-400 w-full">
                     <div class="flex items-center flex-grow pl-4 sm:pl-5 text-slate-600 dark:text-gray-300">
-                        <i class="fas fa-search text-lg text-teal-700 dark:text-teal-400 shrink-0"></i>
+                        <i class="fas fa-search text-lg text-teal-700 dark:text-teal-400 shrink-0" aria-hidden="true"></i>
                         <input type="text" name="search" x-model="heroSearch" value="{{ $heroSearchVal }}"
                             aria-label="Cari posisi magang atau nama instansi"
                             class="w-full py-3.5 px-4 text-slate-800 dark:text-gray-100 bg-transparent text-sm sm:text-base font-semibold placeholder-slate-500 dark:placeholder-gray-400 focus:outline-none border-none ring-0 focus:ring-0"
                             placeholder="Cari posisi magang atau nama instansi...">
-                        <button type="button" x-show="heroSearch.length > 0" @click="heroSearch = ''" aria-label="Hapus kata kunci pencarian" class="min-w-[44px] min-h-[44px] flex items-center justify-center mr-1 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700" title="Hapus teks">
-                            <i class="fas fa-times-circle text-base"></i>
+                        <button type="button" x-show="heroSearch.length > 0" x-cloak @click="clearHero()" aria-label="Hapus kata kunci pencarian" class="min-w-[44px] min-h-[44px] flex items-center justify-center mr-1 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700" title="Hapus teks">
+                            <i class="fas fa-times-circle text-base" aria-hidden="true"></i>
                         </button>
                     </div>
                     <button type="submit" class="w-full sm:w-auto min-h-[44px] bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 text-white font-extrabold py-3.5 px-8 rounded-full transition-all duration-300 shadow-md shadow-teal-700/20 hover:shadow-lg active:scale-98 text-xs uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2">
                         <span>Cari Posisi</span>
-                        <i class="fas fa-arrow-right text-xs"></i>
+                        <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
             </form>
@@ -50,10 +65,11 @@
             <!-- Popular Trending Search Pills (Touch-Swipeable Ribbon on Mobile) -->
             <div class="mt-4 flex items-center justify-start sm:justify-center gap-2 text-xs overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-1 px-1 -mx-2 sm:mx-0">
                 <span class="text-teal-100 dark:text-teal-200 font-black uppercase tracking-wider text-[11px] flex items-center gap-1.5 shrink-0 pl-2 sm:pl-0">
-                    <i class="fas fa-fire text-amber-300 dark:text-amber-400 text-xs"></i> Tren:
+                    <i class="fas fa-fire text-amber-300 dark:text-amber-400 text-xs" aria-hidden="true"></i> Tren:
                 </span>
                 @foreach($trendingTags as $tag)
                     <a href="{{ route('home', ['jurusan' => $tag['query']]) }}#lowongan"
+                       @click.prevent="pickTrend(@js($tag['query']))"
                        class="snap-start inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white/15 dark:bg-teal-900/70 hover:bg-white/25 dark:hover:bg-teal-800 border border-white/25 dark:border-teal-500/40 text-white dark:text-teal-100 font-bold backdrop-blur-sm shadow-xs transition active:scale-95 text-xs shrink-0 hover:border-white/50 dark:hover:border-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                         {{ $tag['label'] }}
                     </a>

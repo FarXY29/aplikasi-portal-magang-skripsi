@@ -5,7 +5,7 @@
 
 @if($actionsOnly)
     <div id="lowongan-results-actions" class="flex items-center gap-3">
-        <div id="lowongan-results-count" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/50 text-teal-700 dark:text-teal-300 text-xs font-bold shadow-2xs">
+        <div id="lowongan-results-count" role="status" aria-live="polite" aria-atomic="true" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/50 text-teal-700 dark:text-teal-300 text-xs font-bold shadow-2xs">
             <span class="w-2 h-2 rounded-full bg-teal-500" :class="{ 'animate-ping': isLoading }"></span>
             <span>Ditemukan <strong>{{ $lowongans->total() }}</strong> Posisi</span>
         </div>
@@ -25,7 +25,7 @@
         </div>
 
         <div id="lowongan-results-actions" class="flex items-center gap-3">
-            <div id="lowongan-results-count" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/50 text-teal-700 dark:text-teal-300 text-xs font-bold shadow-2xs">
+            <div id="lowongan-results-count" role="status" aria-live="polite" aria-atomic="true" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/50 text-teal-700 dark:text-teal-300 text-xs font-bold shadow-2xs">
                 <span class="w-2 h-2 rounded-full bg-teal-500" :class="{ 'animate-ping': isLoading }"></span>
                 <span>Ditemukan <strong>{{ $lowongans->total() }}</strong> Posisi</span>
             </div>

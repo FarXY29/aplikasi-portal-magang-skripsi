@@ -1,6 +1,4 @@
-<div class="reveal h-full flex flex-col w-full"
-     style="--reveal-delay: {{ $card['reveal_delay'] }}ms"
-     x-intersect.once="$el.classList.add('revealed')">
+<div class="h-full flex flex-col w-full">
     <!-- Job Card Wrapper -->
     <div @click="openJobModal({{ $card['id'] }})"
          role="button"

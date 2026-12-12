@@ -33,13 +33,13 @@ class InternshipPosition extends Model
         parent::boot();
 
         static::saved(function () {
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
             Cache::forget('open_internship_positions_matching_v1');
             self::bumpMatchCacheVersion();
         });
 
         static::deleted(function () {
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
             Cache::forget('open_internship_positions_matching_v1');
             self::bumpMatchCacheVersion();
         });

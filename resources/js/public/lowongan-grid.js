@@ -49,6 +49,7 @@ export function registerLowonganGrid(Alpine) {
             _abortController: null,
             _onPopState: null,
             _onPaginationClick: null,
+            _lastFocusedEl: null,
             filterState: {
                 search: initial.search || '',
                 instansi_id: initial.instansi_id || '',
@@ -154,12 +155,44 @@ export function registerLowonganGrid(Alpine) {
                 );
             },
 
+            scrollToLowongan() {
+                const section = document.getElementById('lowongan');
+                if (!section) return;
+                const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const top = Math.max(0, Math.round(section.getBoundingClientRect().top + window.scrollY - 96));
+                window.scrollTo({
+                    top,
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                });
+            },
+
+            applyHeroSearch(searchTerm) {
+                const cleaned = typeof searchTerm === 'string' ? searchTerm.trim() : '';
+                this.filterState.search = cleaned;
+                this.applyFilter();
+                if (cleaned !== '') {
+                    this.scrollToLowongan();
+                }
+            },
+
+            applyTrendingTag(jurusan) {
+                this.filterState.jurusan = typeof jurusan === 'string' ? jurusan.trim() : '';
+                this.applyFilter();
+                this.scrollToLowongan();
+            },
+
             activeFilterCount() {
                 let count = 0;
                 if (this.filterState.instansi_id) count++;
                 if (this.filterState.major_category_id) count++;
                 if (this.filterState.jurusan) count++;
                 if (this.filterState.sort && this.filterState.sort !== 'latest') count++;
+                if (
+                    this.defaultFilterJurusan === 'my_major' &&
+                    this.filterState.filter_jurusan === 'all'
+                ) {
+                    count++;
+                }
                 return count;
             },
 
@@ -171,6 +204,7 @@ export function registerLowonganGrid(Alpine) {
 
                 if (!job) return;
 
+                this._lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
                 this.selectedJob = job;
                 this.modalOpen = true;
                 this.copied = false;
@@ -181,6 +215,10 @@ export function registerLowonganGrid(Alpine) {
                 this.modalOpen = false;
                 this.selectedJob = null;
                 document.body.classList.remove('overflow-hidden');
+                if (this._lastFocusedEl && typeof this._lastFocusedEl.focus === 'function') {
+                    this._lastFocusedEl.focus();
+                    this._lastFocusedEl = null;
+                }
             },
 
             shareJob() {
@@ -247,6 +285,22 @@ export function registerLowonganGrid(Alpine) {
 
             setQuickJurusan(jurusan) {
                 this.filterState.jurusan = jurusan;
+                this.applyFilter();
+            },
+
+            toggleQuickCategory(categoryId) {
+                const targetId = String(categoryId || '');
+                this.filterState.major_category_id =
+                    String(this.filterState.major_category_id) === targetId ? '' : targetId;
+                this.filterState.jurusan = '';
+                this.applyFilter();
+            },
+
+            toggleQuickJurusan(jurusan) {
+                const target = typeof jurusan === 'string' ? jurusan.trim() : '';
+                const current = (this.filterState.jurusan || '').trim().toLowerCase();
+                this.filterState.jurusan = current === target.toLowerCase() ? '' : target;
+                this.filterState.major_category_id = '';
                 this.applyFilter();
             },
 

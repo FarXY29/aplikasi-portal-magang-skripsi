@@ -21,6 +21,9 @@
 <!-- Global Lightweight Toast Notification (With iOS Safe Area Offset) -->
 <div x-data="toastNotifier()"
      @notify.window="show($event.detail)"
+     role="status"
+     aria-live="polite"
+     aria-atomic="true"
      class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-1/2 transform -translate-x-1/2 z-[1000] pointer-events-none px-4 w-full max-w-sm">
     <div x-show="open"
          x-cloak

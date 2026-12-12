@@ -6,7 +6,9 @@ use App\Models\Application;
 use App\Models\DailyLog;
 use App\Models\Instansi;
 use App\Models\User;
+use App\Services\AuditLogService;
 use App\Services\PdfExportService;
+use App\Support\AuditEventCatalog;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -14,6 +16,10 @@ use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $auditLogService
+    ) {}
+
     public function index(Request $request)
     {
         $query = User::with(['instansi', 'roles']);
@@ -80,6 +86,13 @@ class AdminUserController extends Controller
 
         $user->syncPrimaryRole();
 
+        $this->auditLogService->record('user.created', $user, [
+            'target_name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'instansi_id' => $user->instansi_id,
+        ]);
+
         return redirect()->route('admin.users.index')->with('success', 'Pengguna baru berhasil ditambahkan.');
     }
 
@@ -122,6 +135,16 @@ class AdminUserController extends Controller
         $usesInstansi = User::usesInstansiId($request->role);
         $usesAsalInstansi = User::usesAsalInstansi($request->role);
 
+        $before = [
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->getPrimaryPortalRole() ?? $user->role,
+            'instansi_id' => $user->instansi_id,
+            'asal_instansi' => $user->asal_instansi,
+            'nik' => $user->nik,
+            'phone' => $user->phone,
+        ];
+
         $data = [
             'name' => $request->name,
             'email' => $request->email,
@@ -132,12 +155,38 @@ class AdminUserController extends Controller
             'phone' => $request->phone,
         ];
 
-        if ($request->filled('password')) {
+        $passwordChanged = $request->filled('password');
+        if ($passwordChanged) {
             $data['password'] = Hash::make($request->password);
         }
 
         $user->update($data);
         $user->syncPrimaryRole();
+
+        $after = [
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->getPrimaryPortalRole() ?? $user->role,
+            'instansi_id' => $user->instansi_id,
+            'asal_instansi' => $user->asal_instansi,
+            'nik' => $user->nik,
+            'phone' => $user->phone,
+        ];
+
+        $changes = $this->auditLogService->diff($before, $after);
+        $roleChanged = isset($changes['role']);
+
+        $this->auditLogService->record(
+            action: $roleChanged ? 'user.role_changed' : 'user.updated',
+            auditable: $user,
+            metadata: array_filter([
+                'target_name' => $user->name,
+                'email' => $user->email,
+                'changes' => $changes,
+                'password_changed' => $passwordChanged ?: null,
+            ], fn (mixed $v): bool => $v !== null && $v !== []),
+            severity: $roleChanged ? AuditEventCatalog::SEVERITY_WARNING : null,
+        );
 
         return redirect()->route('admin.users.index')->with('success', 'Data pengguna berhasil diperbarui.');
     }
@@ -152,7 +201,16 @@ class AdminUserController extends Controller
             return back()->with('error', 'Pengguna tidak dapat dihapus karena masih memiliki riwayat magang aktif atau sertifikat yang telah diterbitkan.');
         }
 
+        $snapshot = [
+            'target_name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->getPrimaryPortalRole() ?? $user->role,
+            'instansi_id' => $user->instansi_id,
+        ];
+        $deletedUser = $user;
         $user->delete();
+
+        $this->auditLogService->recordDeleted('user.deleted', $deletedUser, $snapshot);
 
         return back()->with('success', 'Pengguna telah dihapus.');
     }

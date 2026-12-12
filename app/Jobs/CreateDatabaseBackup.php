@@ -2,8 +2,9 @@
 
 namespace App\Jobs;
 
-use App\Models\AuditLog;
 use App\Models\DatabaseBackup;
+use App\Services\AuditLogService;
+use App\Support\AuditEventCatalog;
 use Ifsnop\Mysqldump\Mysqldump;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -94,23 +95,34 @@ class CreateDatabaseBackup implements ShouldQueue
                 'expires_at' => $expiresAt,
             ]);
 
-            AuditLog::create([
-                'user_id' => $this->backup->requested_by,
-                'action' => 'database_backup.completed',
-                'auditable_type' => DatabaseBackup::class,
-                'auditable_id' => $this->backup->id,
-                'metadata' => [
+            app(AuditLogService::class)->record(
+                action: 'database_backup.completed',
+                auditable: $this->backup,
+                metadata: [
                     'filename' => $filename,
                     'type' => $this->backup->type ?? 'manual',
                     'file_size_bytes' => $sizeBytes,
                     'checksum_sha256' => $checksum,
                 ],
-            ]);
+                userId: $this->backup->requested_by ? (int) $this->backup->requested_by : null,
+            );
         } catch (\Throwable $exception) {
             $this->backup->update([
                 'status' => 'failed',
                 'error_message' => $exception->getMessage() ?: 'Backup gagal dibuat. Periksa log sistem untuk detail.',
             ]);
+
+            app(AuditLogService::class)->record(
+                action: 'database_backup.failed',
+                auditable: $this->backup,
+                metadata: [
+                    'filename' => $this->backup->filename,
+                    'type' => $this->backup->type ?? 'manual',
+                    'error' => $exception->getMessage() ?: 'Backup gagal dibuat.',
+                ],
+                userId: $this->backup->requested_by ? (int) $this->backup->requested_by : null,
+                severity: AuditEventCatalog::SEVERITY_CRITICAL,
+            );
 
             Log::error('Database backup failed.', [
                 'backup_id' => $this->backup->id,

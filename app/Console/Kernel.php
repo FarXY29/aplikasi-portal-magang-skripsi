@@ -2,6 +2,8 @@
 
 namespace App\Console;
 
+use App\Models\AttendanceAttempt;
+use App\Models\AuditLog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -26,7 +28,10 @@ class Kernel extends ConsoleKernel
 
         if (config('database.prune_enabled', false)) {
             $schedule->command('model:prune', [
-                '--model' => [\App\Models\AttendanceAttempt::class],
+                '--model' => [
+                    AttendanceAttempt::class,
+                    AuditLog::class,
+                ],
             ])->dailyAt('02:30');
             $schedule->command('notifications:prune')->weeklyOn(0, '03:00');
         }

@@ -6,6 +6,58 @@
  *  - toastNotifier: lightweight global @notify.window toast
  */
 export function registerLandingEffects(Alpine) {
+    Alpine.data('welcomeNavbar', (solid = false) => ({
+        mobileMenuOpen: false,
+        scrolled: Boolean(solid),
+        _observer: null,
+        _onScrollFallback: null,
+        init() {
+            if (solid) {
+                this.scrolled = true;
+                return;
+            }
+
+            const sentinel = document.getElementById('scroll-top-sentinel');
+            if (sentinel && 'IntersectionObserver' in window) {
+                this.scrolled = (window.scrollY || window.pageYOffset || 0) > 16;
+                this._observer = new IntersectionObserver(
+                    (entries) => {
+                        this.scrolled = !entries[0].isIntersecting;
+                    },
+                    { rootMargin: '0px' },
+                );
+                this._observer.observe(sentinel);
+            } else {
+                const syncScroll = () => {
+                    this.scrolled = (window.scrollY || window.pageYOffset || 0) > 16;
+                };
+                syncScroll();
+                this._onScrollFallback = syncScroll;
+                window.addEventListener('scroll', this._onScrollFallback, { passive: true });
+            }
+        },
+        toggleMobileMenu() {
+            this.mobileMenuOpen = !this.mobileMenuOpen;
+            document.body.classList.toggle('overflow-hidden', this.mobileMenuOpen);
+        },
+        closeMobileMenu() {
+            if (!this.mobileMenuOpen) return;
+            this.mobileMenuOpen = false;
+            document.body.classList.remove('overflow-hidden');
+        },
+        destroy() {
+            this._observer?.disconnect();
+            this._observer = null;
+            if (this._onScrollFallback) {
+                window.removeEventListener('scroll', this._onScrollFallback);
+                this._onScrollFallback = null;
+            }
+            if (this.mobileMenuOpen) {
+                document.body.classList.remove('overflow-hidden');
+            }
+        },
+    }));
+
     Alpine.data('heroParallax', () => ({
         y: 0,
         ticking: false,
@@ -82,7 +134,8 @@ export function registerLandingEffects(Alpine) {
             this._observer = null;
         },
         scrollToTop() {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         },
     }));
 
