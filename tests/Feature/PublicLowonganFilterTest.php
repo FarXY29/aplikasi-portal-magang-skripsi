@@ -164,6 +164,8 @@ class PublicLowonganFilterTest extends TestCase
         $response->assertSee('Staff Pengatur Lalu Lintas');
         $response->assertSee('x-teleport="body"', false);
         $response->assertSee('Detail Lowongan Magang');
+        $response->assertSee('id="main-content"', false);
+        $response->assertDontSee('fa-radar', false);
     }
 
     public function test_guest_can_view_lowongan_show_page(): void

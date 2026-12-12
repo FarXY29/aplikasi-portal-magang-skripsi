@@ -69,6 +69,8 @@ class PublicWelcomePresenter
         int $totalLowongan,
         int $totalAlumni,
         int $totalSertifikat,
+        int $openSmkCount = 0,
+        int $openHigherEdCount = 0,
     ): array {
         return array_merge(
             $this->buildGridViewData(
@@ -89,7 +91,12 @@ class PublicWelcomePresenter
                     $totalSertifikat
                 ),
                 'trendingTags' => $this->trendingTags(),
-                'quickFilterPills' => $this->quickFilterPills(),
+                'quickFilterPills' => $this->buildQuickFilterPills(
+                    $majorCategories,
+                    $totalLowongan,
+                    $openSmkCount,
+                    $openHigherEdCount
+                ),
                 'sortOptions' => $this->sortOptions(),
                 'alurSteps' => $this->alurSteps(),
                 'faqItems' => $this->faqItems(),
@@ -431,6 +438,68 @@ class PublicWelcomePresenter
             ['query' => 'Desain', 'label' => 'Desain'],
             ['query' => 'SMK', 'label' => 'Khusus SMK'],
         ];
+    }
+
+    /**
+     * Build dynamic quick filter pills backed by real open-position counts:
+     * "Semua Posisi" reset pill + active MajorCategories (sorted by open count desc)
+     * + optional degree shortcuts ("Khusus SMK", "Mahasiswa (S1/D3)") when open positions exist.
+     *
+     * @param  Collection<int, mixed>  $majorCategories
+     * @return array<int, array{type: string, value: string, match: string|null, label: string, count: int}>
+     */
+    public function buildQuickFilterPills(
+        Collection $majorCategories,
+        int $totalOpenCount,
+        int $openSmkCount = 0,
+        int $openHigherEdCount = 0,
+    ): array {
+        $pills = [
+            [
+                'type' => 'reset',
+                'value' => '',
+                'match' => null,
+                'label' => 'Semua Posisi',
+                'count' => max(0, $totalOpenCount),
+            ],
+        ];
+
+        $activeCategories = $majorCategories
+            ->filter(fn ($cat) => (int) ($cat->open_positions_count ?? 0) > 0)
+            ->sortByDesc(fn ($cat) => (int) ($cat->open_positions_count ?? 0))
+            ->values();
+
+        foreach ($activeCategories as $cat) {
+            $pills[] = [
+                'type' => 'category',
+                'value' => (string) $cat->id,
+                'match' => null,
+                'label' => (string) $cat->name,
+                'count' => (int) ($cat->open_positions_count ?? 0),
+            ];
+        }
+
+        if ($openSmkCount > 0) {
+            $pills[] = [
+                'type' => 'jurusan',
+                'value' => 'SMK',
+                'match' => 'smk',
+                'label' => 'Khusus SMK',
+                'count' => $openSmkCount,
+            ];
+        }
+
+        if ($openHigherEdCount > 0) {
+            $pills[] = [
+                'type' => 'jurusan',
+                'value' => 'S1',
+                'match' => 's1',
+                'label' => 'Mahasiswa (S1/D3)',
+                'count' => $openHigherEdCount,
+            ];
+        }
+
+        return $pills;
     }
 
     /**

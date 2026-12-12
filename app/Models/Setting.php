@@ -44,6 +44,6 @@ class Setting extends Model
     {
         Cache::forget(self::CACHE_KEY);
         Cache::forget('settings:kop_signature_meta');
-        Cache::forget('landing_page_stats_v3');
+        Cache::forget('landing_page_stats_v4');
     }
 }

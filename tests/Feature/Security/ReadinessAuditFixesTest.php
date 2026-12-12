@@ -499,7 +499,7 @@ class ReadinessAuditFixesTest extends TestCase
             'status' => 'selesai',
         ]);
 
-        Cache::put('landing_page_stats_v3', ['totalSertifikat' => 0], 600);
+        Cache::put('landing_page_stats_v4', ['totalSertifikat' => 0], 600);
 
         $cert = Certificate::create([
             'application_id' => $app->id,
@@ -509,10 +509,10 @@ class ReadinessAuditFixesTest extends TestCase
             'published_at' => now(),
         ]);
 
-        $this->assertNull(Cache::get('landing_page_stats_v3'));
+        $this->assertNull(Cache::get('landing_page_stats_v4'));
 
-        Cache::put('landing_page_stats_v3', ['totalSertifikat' => 1], 600);
+        Cache::put('landing_page_stats_v4', ['totalSertifikat' => 1], 600);
         $cert->update(['status' => 'revoked']);
-        $this->assertNull(Cache::get('landing_page_stats_v3'));
+        $this->assertNull(Cache::get('landing_page_stats_v4'));
     }
 }

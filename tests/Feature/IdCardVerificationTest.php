@@ -126,7 +126,6 @@ class IdCardVerificationTest extends TestCase
             'tanggal_selesai' => now()->subDays(5)->toDateString(),
             'token_verifikasi' => $token,
             'nomor_sertifikat' => '005/DISDIK/2026',
-            'sertifikat_diterbitkan' => true,
             'cv_path' => '-',
             'surat_pengantar_path' => '-',
         ]);
@@ -254,7 +253,6 @@ class IdCardVerificationTest extends TestCase
             'tanggal_selesai' => now()->toDateString(),
             'nomor_sertifikat' => $certNumber,
             'token_verifikasi' => $tokenCert,
-            'sertifikat_diterbitkan' => true,
             'cv_path' => '-',
             'surat_pengantar_path' => '-',
         ]);

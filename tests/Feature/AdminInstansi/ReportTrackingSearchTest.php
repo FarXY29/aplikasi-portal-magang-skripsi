@@ -33,9 +33,7 @@ class ReportTrackingSearchTest extends TestCase
             'judul_posisi' => 'Software Engineer Intern',
             'kuota' => 5,
             'deskripsi' => 'Deskripsi lowongan',
-            'persyaratan' => 'Persyaratan lowongan',
             'status' => 'buka',
-            'tipe_durasi' => '3_bulan',
         ]);
 
         $peserta = User::factory()->create([
@@ -92,9 +90,7 @@ class ReportTrackingSearchTest extends TestCase
             'judul_posisi' => 'Staff Administrasi',
             'kuota' => 2,
             'deskripsi' => 'Deskripsi',
-            'persyaratan' => 'Syarat',
             'status' => 'buka',
-            'tipe_durasi' => '3_bulan',
         ]);
 
         $peserta = User::factory()->create([

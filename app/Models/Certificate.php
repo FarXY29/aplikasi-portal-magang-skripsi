@@ -14,11 +14,11 @@ class Certificate extends Model
     protected static function booted(): void
     {
         static::saved(function () {
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
         });
 
         static::deleted(function () {
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
         });
     }
 

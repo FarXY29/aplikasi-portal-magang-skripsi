@@ -70,7 +70,6 @@ class ReportApplicationAndRekapGlobalTest extends TestCase
             'instansi_id' => $this->instansiA->id,
             'judul_posisi' => 'Software Engineer Intern',
             'deskripsi' => 'Pengembangan sistem informasi',
-            'persyaratan' => 'Laravel, Vue/Blade',
             'kuota' => 5,
             'status' => 'buka',
         ]);
@@ -79,7 +78,6 @@ class ReportApplicationAndRekapGlobalTest extends TestCase
             'instansi_id' => $this->instansiB->id,
             'judul_posisi' => 'Staff Administrasi Magang',
             'deskripsi' => 'Pengelolaan arsip digital',
-            'persyaratan' => 'MS Office, Ketelitian',
             'kuota' => 3,
             'status' => 'buka',
         ]);

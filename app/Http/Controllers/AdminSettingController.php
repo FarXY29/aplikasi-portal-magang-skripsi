@@ -37,8 +37,15 @@ class AdminSettingController extends Controller
     public function update(UpdateSystemSettingsRequest $request, AuditLogService $auditLogService)
     {
         $validated = $request->validated();
-        foreach (['app_name', 'announcement', 'pejabat_name', 'pejabat_nip', 'pejabat_jabatan', 'kop_line1', 'kop_line2', 'kop_line3'] as $key) {
+        $trackedKeys = ['app_name', 'announcement', 'pejabat_name', 'pejabat_nip', 'pejabat_jabatan', 'kop_line1', 'kop_line2', 'kop_line3'];
+        $existingSettings = Setting::whereIn('key', $trackedKeys)->pluck('value', 'key')->all();
+        $before = [];
+        $after = [];
+
+        foreach ($trackedKeys as $key) {
             if (array_key_exists($key, $validated)) {
+                $before[$key] = $existingSettings[$key] ?? null;
+                $after[$key] = $validated[$key];
                 Setting::updateOrCreate(['key' => $key], ['value' => $validated[$key]]);
             }
         }
@@ -75,9 +82,14 @@ class AdminSettingController extends Controller
         Cache::forget('settings:kop_signature_meta');
         Setting::purgeCache();
 
-        $auditLogService->record('system_settings.updated', null, [
+        $changes = $auditLogService->diff($before, $after);
+
+        $auditLogService->record('system_settings.updated', null, array_filter([
             'updated_keys' => array_keys($validated),
-        ]);
+            'changes' => $changes,
+            'ttd_image_updated' => $request->hasFile('ttd_image') ? true : null,
+            'kop_logo_updated' => $request->hasFile('kop_logo') ? true : null,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         return back()->with('success', 'Pengaturan sistem berhasil diperbarui.');
     }
@@ -96,8 +108,6 @@ class AdminSettingController extends Controller
             $backup->refresh();
 
             if ($backup->status === 'completed') {
-                $auditLogService->record('database_backup.completed', $backup, ['filename' => $backup->filename]);
-
                 return back()->with('success', 'Backup database berhasil dibuat dan siap diunduh.');
             }
 
@@ -107,10 +117,15 @@ class AdminSettingController extends Controller
         }
     }
 
-    public function downloadBackup(Request $request, DatabaseBackup $backup)
+    public function downloadBackup(Request $request, DatabaseBackup $backup, AuditLogService $auditLogService)
     {
         abort_unless($request->user()?->hasPortalRole('admin_kota') || $backup->requested_by === $request->user()->id, 403);
         abort_unless($backup->isDownloadable(), 404);
+
+        $auditLogService->record('database_backup.downloaded', $backup, [
+            'filename' => $backup->filename,
+            'file_size_bytes' => $backup->file_size_bytes,
+        ]);
 
         return Storage::disk('private')->download($backup->stored_path, $backup->filename, [
             'Cache-Control' => 'private, no-store, max-age=0',
@@ -126,9 +141,10 @@ class AdminSettingController extends Controller
         }
 
         $filename = $backup->filename;
+        $deletedBackup = $backup;
         $backup->delete();
 
-        $auditLogService->record('database_backup.deleted', null, ['filename' => $filename]);
+        $auditLogService->recordDeleted('database_backup.deleted', $deletedBackup, ['filename' => $filename]);
 
         return back()->with('success', "Berkas backup '{$filename}' berhasil dihapus.");
     }

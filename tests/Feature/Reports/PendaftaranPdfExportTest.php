@@ -60,9 +60,7 @@ class PendaftaranPdfExportTest extends TestCase
             'judul_posisi' => 'Analis Data UMKM',
             'kuota' => 3,
             'deskripsi' => 'Pengolahan data binaan',
-            'persyaratan' => 'Menguasai Excel dan database',
             'status' => 'buka',
-            'tipe_durasi' => '3_bulan',
         ]);
 
         $peserta = User::factory()->create([

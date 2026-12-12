@@ -59,16 +59,16 @@ class PerformanceCacheInvalidationTest extends TestCase
 
         $dashKey = "admin_instansi_dashboard:{$instansi->id}:30_hari";
         Cache::put($dashKey, ['cached' => true], 300);
-        Cache::put('landing_page_stats_v3', ['cached' => true], 300);
+        Cache::put('landing_page_stats_v4', ['cached' => true], 300);
 
         $this->assertTrue(Cache::has($dashKey));
-        $this->assertTrue(Cache::has('landing_page_stats_v3'));
+        $this->assertTrue(Cache::has('landing_page_stats_v4'));
 
         $transitionService = app(ApplicationStateTransitionService::class);
         $transitionService->accept($app);
 
         $this->assertFalse(Cache::has($dashKey), 'Dashboard cache should be invalidated on transition');
-        $this->assertFalse(Cache::has('landing_page_stats_v3'), 'Landing page stats should be invalidated on transition');
+        $this->assertFalse(Cache::has('landing_page_stats_v4'), 'Landing page stats should be invalidated on transition');
     }
 
     public function test_pdf_export_service_memoizes_settings(): void

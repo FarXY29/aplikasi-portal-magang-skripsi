@@ -80,7 +80,6 @@ class RoleAdminInstansiTest extends TestCase
             'judul_posisi' => 'Staff IT Test',
             'kuota' => 5,
             'deskripsi' => 'Deskripsi test',
-            'persyaratan' => 'Persyaratan test',
             'status' => 'buka',
         ]);
 

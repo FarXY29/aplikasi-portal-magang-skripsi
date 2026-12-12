@@ -109,12 +109,15 @@ class MajorCategoryController extends Controller
             'code.unique' => 'Kode singkatan sudah digunakan.',
         ]);
 
+        $before = $category->only(['name', 'code', 'description']);
         $category->update($validated);
+        $changes = $this->auditLogService->diff($before, $category->only(['name', 'code', 'description']));
 
-        $this->auditLogService->record('major_category.updated', $category, [
+        $this->auditLogService->record('major_category.updated', $category, array_filter([
             'name' => $category->name,
             'code' => $category->code,
-        ]);
+            'changes' => $changes,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         return redirect()->route('admin.master.major-categories.index')
             ->with('success', 'Rumpun keilmuan '.$category->name.' berhasil diperbarui.');
@@ -132,9 +135,10 @@ class MajorCategoryController extends Controller
         }
 
         $categoryName = $category->name;
+        $deletedCategory = $category;
         $category->delete();
 
-        $this->auditLogService->record('major_category.deleted', null, [
+        $this->auditLogService->recordDeleted('major_category.deleted', $deletedCategory, [
             'deleted_name' => $categoryName,
         ]);
 

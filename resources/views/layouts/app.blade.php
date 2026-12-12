@@ -24,10 +24,11 @@
     <style>
         [x-cloak] { display: none !important; }
 
-
-
-
-
+        /* Zero-flash collapsed desktop sidebar sebelum Alpine terhidrasi */
+        @media (min-width: 1024px) {
+            html.sidebar-collapsed #app-sidebar { width: 5rem; }
+            html.sidebar-collapsed #app-sidebar [data-sidebar-collapse-hide] { display: none; }
+        }
 
         /* Transisi tombol aksi & baris tabel (dipakai lintas halaman admin) */
         .action-btn { transition: all 0.2s ease; }
@@ -42,6 +43,12 @@
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
+        }
+
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        } else {
+            document.documentElement.classList.remove('sidebar-collapsed');
         }
 
         // Dynamically listen to OS theme changes if user has not manually set a preference
@@ -91,34 +98,46 @@
           toggleSidebarCollapse() {
               this.sidebarCollapsed = !this.sidebarCollapsed;
               localStorage.setItem('sidebarCollapsed', this.sidebarCollapsed);
+              document.documentElement.classList.toggle('sidebar-collapsed', this.sidebarCollapsed);
               this.hideTooltip();
+          },
+          handleGlobalKeydown(e) {
+              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && window.innerWidth >= 1024) {
+                  const tag = e.target?.tagName;
+                  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.target?.isContentEditable) return;
+                  e.preventDefault();
+                  this.toggleSidebarCollapse();
+              }
           }
       }" 
-      @keydown.escape.window="sidebarOpen = false">
+      @keydown.escape.window="sidebarOpen = false"
+      @keydown.window="handleGlobalKeydown($event)"
+      @open-mobile-menu.window="sidebarOpen = true">
     
     <div class="flex h-screen overflow-hidden">
 
-        <!-- Backdrop untuk Mode Drawer (Tablet md ke lg) -->
+        <!-- Backdrop untuk Mode Drawer (Mobile & Tablet < lg) -->
         <div x-show="sidebarOpen" x-cloak 
-             x-transition:enter="transition-opacity ease-linear duration-300"
+             x-transition:enter="transition-opacity ease-linear duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-linear duration-300"
+             x-transition:leave="transition-opacity ease-linear duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              @click="sidebarOpen = false" 
-             class="fixed inset-0 z-40 bg-slate-900/60 hidden md:block lg:hidden backdrop-blur-xs">
+             class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden">
         </div>
 
-        <!-- MAIN SIDEBAR (Desktop & Tablet Drawer Slide-Over) -->
-        <aside x-cloak 
+        <!-- MAIN SIDEBAR (Unified Desktop Rail & Mobile/Tablet Slide-Over Drawer) -->
+        <aside id="app-sidebar"
+               aria-label="Sidebar Navigasi"
                :class="{
                    'translate-x-0': sidebarOpen,
                    '-translate-x-full': !sidebarOpen,
                    'lg:w-20': sidebarCollapsed,
                    'lg:w-64': !sidebarCollapsed
                }"
-               class="hidden md:flex fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-slate-200/90 dark:border-gray-700/80 shadow-2xl lg:shadow-none lg:static lg:inset-auto lg:translate-x-0 transition-all duration-300 ease-in-out transform h-full flex-col flex-shrink-0 overflow-x-hidden">
+               class="flex fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:max-w-none bg-white dark:bg-slate-950 border-r border-slate-200/80 dark:border-slate-800/90 shadow-2xl lg:shadow-none lg:static lg:inset-auto lg:translate-x-0 transition-all duration-200 ease-out transform h-full flex-col flex-shrink-0 -translate-x-full">
             @include('layouts.navigation')
         </aside>
 
@@ -126,30 +145,40 @@
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 dark:bg-gray-900">
             
             <!-- DESKTOP & TABLET HEADER (md dan ke atas) -->
-            <header class="hidden md:flex bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-slate-200/90 dark:border-gray-700/80 h-16 min-h-[4rem] max-h-16 items-center justify-between px-6 lg:px-8 z-30 shadow-2xs sticky top-0 flex-shrink-0 box-border">
+            <header class="hidden md:flex bg-white/85 dark:bg-gray-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 h-16 min-h-[4rem] max-h-16 items-center justify-between px-6 lg:px-8 z-30 sticky top-0 flex-shrink-0 box-border">
                 
                 <!-- Sisi Kiri: Hamburger + Toggle Collapse + Breadcrumb / Status Peran -->
-                <div class="flex items-center gap-4 flex-1 min-w-0">
+                <div class="flex items-center gap-3.5 flex-1 min-w-0">
                     <!-- Tombol Hamburger (Muncul pada tablet md ke lg untuk membuka drawer sidebar) -->
-                    <button @click="sidebarOpen = true" class="p-2.5 -ml-2 text-slate-600 dark:text-gray-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100/90 dark:hover:bg-teal-900/30 rounded-xl focus:outline-none lg:hidden transition active:scale-95 flex-shrink-0" title="Buka Sidebar">
-                        <i class="fas fa-bars text-lg"></i>
+                    <button type="button"
+                            @click="sidebarOpen = true"
+                            :aria-expanded="sidebarOpen ? 'true' : 'false'"
+                            aria-controls="app-sidebar"
+                            class="w-9 h-9 -ml-1.5 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100/90 dark:hover:bg-slate-800 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/70 lg:hidden transition active:scale-95 flex-shrink-0"
+                            title="Buka Menu Navigasi"
+                            aria-label="Buka Menu Navigasi">
+                        <i class="fas fa-bars text-base" aria-hidden="true"></i>
                     </button>
 
-                    <!-- Tombol Toggle Collapse Sidebar (Desktop lg ke atas) -->
-                    <button @click="toggleSidebarCollapse()" 
-                            class="hidden lg:flex p-2.5 -ml-2 text-slate-600 dark:text-gray-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100/90 dark:hover:bg-teal-900/30 rounded-xl focus:outline-none transition active:scale-95 flex-shrink-0" 
-                            :title="sidebarCollapsed ? 'Perluas Sidebar' : 'Kecilkan Sidebar'">
-                        <i class="fas text-base transition-transform duration-200" :class="sidebarCollapsed ? 'fa-indent' : 'fa-outdent'"></i>
+                    <!-- Tombol Tunggal Toggle Collapse Sidebar (Desktop lg ke atas) -->
+                    <button type="button"
+                            @click="toggleSidebarCollapse()"
+                            :aria-expanded="sidebarCollapsed ? 'false' : 'true'"
+                            aria-controls="app-sidebar"
+                            class="hidden lg:flex w-9 h-9 -ml-1.5 items-center justify-center text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100/90 dark:hover:bg-slate-800 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/70 transition active:scale-95 flex-shrink-0"
+                            :title="sidebarCollapsed ? 'Perluas Sidebar (Ctrl+B)' : 'Kecilkan Sidebar (Ctrl+B)'"
+                            :aria-label="sidebarCollapsed ? 'Perluas Sidebar' : 'Kecilkan Sidebar'">
+                        <i class="fas text-sm transition-transform duration-200" :class="sidebarCollapsed ? 'fa-indent' : 'fa-outdent'" aria-hidden="true"></i>
                     </button>
                     
                     <div class="flex items-center gap-2.5 text-xs font-semibold text-slate-500 dark:text-gray-400 truncate">
                         <span class="inline-flex items-center gap-1.5 font-black text-slate-800 dark:text-gray-200">
-                            <i class="fas fa-layer-group text-teal-600 dark:text-teal-400 text-xs"></i>
+                            <i class="fas fa-layer-group text-teal-600 dark:text-teal-400 text-xs" aria-hidden="true"></i>
                             {{ config('app.name', 'Portal Magang') }}
                         </span>
-                        <i class="fas fa-chevron-right text-[9px] text-slate-300 dark:text-gray-600"></i>
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 tracking-wider">
-                            {{ str_replace('_', ' ', Auth::user()->role) }}
+                        <i class="fas fa-chevron-right text-[9px] text-slate-300 dark:text-gray-600" aria-hidden="true"></i>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/70 tracking-wider">
+                            {{ $sidebarRoleLabel ?? str_replace('_', ' ', Auth::user()->role) }}
                         </span>
                     </div>
                 </div>
@@ -158,14 +187,14 @@
                 <div class="flex items-center gap-3 print:hidden">
                     
                     <!-- Combined Date & Time Pill -->
-                    <div class="flex items-center gap-3 bg-slate-100/90 dark:bg-gray-800/80 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-gray-700/60 shadow-2xs text-xs">
+                    <div class="flex items-center gap-3 bg-slate-100/90 dark:bg-gray-800/80 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-gray-700/60 shadow-sm text-xs">
                         <div class="flex items-center gap-1.5 font-bold text-slate-600 dark:text-gray-300">
-                            <i class="far fa-calendar-alt text-teal-600 dark:text-teal-400 text-xs"></i>
+                            <i class="far fa-calendar-alt text-teal-600 dark:text-teal-400 text-xs" aria-hidden="true"></i>
                             <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
                         </div>
                         <div class="h-3.5 w-px bg-slate-300 dark:bg-gray-600"></div>
                         <div id="realtime-clock" data-turbo-permanent class="flex items-center gap-1.5 font-mono font-black text-teal-700 dark:text-teal-400">
-                            <i class="far fa-clock text-xs"></i>
+                            <i class="far fa-clock text-xs" aria-hidden="true"></i>
                             <span id="clock-span">00:00:00</span>
                         </div>
                     </div>
@@ -175,22 +204,28 @@
             </header>
 
             <!-- MOBILE NATIVE TOP BAR (Android & iOS < md) -->
-            <header class="md:hidden sticky top-0 z-30 glass-panel border-b border-slate-200/80 dark:border-gray-700/50 px-4 py-3 flex items-center justify-between shadow-2xs">
-                <div class="flex items-center gap-3 min-w-0">
-                    <!-- Tombol Hamburger di pojok kiri atas mobile -->
-                    <button @click="sidebarOpen = true" class="p-2 -ml-1 text-slate-700 dark:text-gray-300 hover:text-teal-700 dark:hover:text-teal-400 focus:outline-none active:scale-95 transition" title="Buka Sidebar">
-                        <i class="fas fa-bars text-xl"></i>
+            <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Tombol Hamburger Mobile (Membuka Unified Sidebar Drawer) -->
+                    <button type="button"
+                            @click="sidebarOpen = true"
+                            :aria-expanded="sidebarOpen ? 'true' : 'false'"
+                            aria-controls="app-sidebar"
+                            class="w-9 h-9 -ml-1 flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-teal-700 dark:hover:text-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/70 active:scale-95 transition flex-shrink-0"
+                            title="Buka Menu Navigasi"
+                            aria-label="Buka Menu Navigasi">
+                        <i class="fas fa-bars text-lg" aria-hidden="true"></i>
                     </button>
 
                     <!-- Brand Logo Mobile -->
                     <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center p-1 shadow-2xs flex-shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-600 to-teal-700 text-white flex items-center justify-center p-1 shadow-sm flex-shrink-0">
                             <x-ui.application-logo class="w-full h-full fill-current text-white" />
                         </div>
                         <div class="min-w-0">
-                            <h1 class="text-sm font-black text-slate-900 dark:text-gray-100 leading-none truncate">Portal<span class="text-teal-700 dark:text-teal-400">Magang</span></h1>
-                            <span class="inline-block mt-0.5 px-1.5 py-0.5 text-[8px] font-black uppercase bg-teal-50 dark:bg-teal-900/30 text-teal-800 dark:text-teal-400 rounded border border-teal-200/70 dark:border-teal-800 tracking-wider">
-                                {{ str_replace('_', ' ', Auth::user()->role) }}
+                            <h1 class="text-sm font-black text-slate-900 dark:text-slate-100 leading-none truncate">Portal<span class="text-teal-600 dark:text-teal-400">Magang</span></h1>
+                            <span class="inline-block mt-0.5 px-1.5 py-0.5 text-[8px] font-bold uppercase bg-teal-50 dark:bg-teal-500/10 text-teal-800 dark:text-teal-300 rounded border border-teal-200/70 dark:border-teal-800/70 tracking-wider">
+                                {{ $sidebarRoleLabel ?? str_replace('_', ' ', Auth::user()->role) }}
                             </span>
                         </div>
                     </a>
@@ -199,14 +234,9 @@
                 <div class="flex items-center gap-2">
                     @include('layouts.partials._notification-bell')
 
-                    <div id="mobile-clock" data-turbo-permanent class="text-[11px] font-mono font-black text-teal-800 dark:text-teal-400 bg-teal-50/90 dark:bg-teal-900/30 px-2.5 py-1.5 rounded-lg border border-teal-200/70 dark:border-teal-800/80 shadow-2xs">
-                        <i class="far fa-clock mr-1 text-teal-700 dark:text-teal-400"></i><span id="mobile-clock-span">00:00:00</span>
+                    <div id="mobile-clock" data-turbo-permanent class="text-[11px] font-mono font-bold text-teal-800 dark:text-teal-300 bg-teal-50/90 dark:bg-teal-500/10 px-2.5 py-1.5 rounded-lg border border-teal-200/70 dark:border-teal-800/70">
+                        <i class="far fa-clock mr-1 text-teal-600 dark:text-teal-400" aria-hidden="true"></i><span id="mobile-clock-span">00:00:00</span>
                     </div>
-
-                    <!-- Tombol Menu Cepat / Profil -->
-                    <button @click="$dispatch('open-mobile-menu')" class="w-9 h-9 rounded-xl bg-teal-700 hover:bg-teal-800 text-white flex items-center justify-center font-black text-xs shadow-2xs ring-2 ring-teal-100 dark:ring-teal-900/50 active:scale-95 transition flex-shrink-0" title="Menu Navigasi Mobile">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    </button>
                 </div>
             </header>
 
@@ -224,8 +254,6 @@
     </div>
 
     @include('layouts.partials._mobile-bottom-nav')
-
-    @include('layouts.partials._mobile-sheet')
     <script>
         (function () {
             let clockTimer = null;
@@ -370,13 +398,12 @@
          x-transition:leave-end="opacity-0 translate-x-1"
          :style="`top: ${tooltipTop}px; left: 5rem;`"
          class="hidden lg:flex fixed -translate-y-1/2 ml-3 z-[999] pointer-events-none items-center">
-        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/95 dark:bg-gray-800/95 backdrop-blur-sm text-white text-xs font-bold whitespace-nowrap shadow-2xl border border-slate-700/80 flex flex-col gap-0.5 relative">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap shadow-xl border border-slate-700/70 flex flex-col gap-0.5 relative">
             <span x-text="activeTooltip" class="leading-tight"></span>
             <template x-if="tooltipSub">
-                <span x-text="tooltipSub" class="text-[9px] font-extrabold uppercase tracking-wider text-teal-400"></span>
+                <span x-text="tooltipSub" class="text-[10px] font-semibold tracking-wide text-teal-400"></span>
             </template>
-            <!-- Panah Segitiga Menunjuk ke Ikon Menu -->
-            <div class="absolute right-full top-1/2 -translate-y-1/2 border-[5px] border-transparent border-r-slate-900/95 dark:border-r-gray-800/95"></div>
+            <div class="absolute right-full top-1/2 -translate-y-1/2 border-[5px] border-transparent border-r-slate-900 dark:border-r-slate-800"></div>
         </div>
     </div>
 

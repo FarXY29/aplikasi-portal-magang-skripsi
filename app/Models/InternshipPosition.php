@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 
 class InternshipPosition extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /** Prefix kunci cache per-peserta (lihat Public\LowonganController). */
     public const MATCH_CACHE_PREFIX = 'user_match_pos:';
@@ -32,20 +33,37 @@ class InternshipPosition extends Model
         parent::boot();
 
         static::saved(function () {
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
             Cache::forget('open_internship_positions_matching_v1');
             self::bumpMatchCacheVersion();
         });
 
         static::deleted(function () {
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
             Cache::forget('open_internship_positions_matching_v1');
             self::bumpMatchCacheVersion();
         });
 
         static::deleting(function ($position) {
-            $position->applications()->get()->each->delete();
+            if (! $position->isForceDeleting()) {
+                return;
+            }
+
+            $position->applications()->withTrashed()->get()->each->forceDelete();
         });
+    }
+
+    /**
+     * Cek apakah lowongan memiliki peserta magang aktif atau sertifikat aktif.
+     */
+    public function hasProtectedRecords(): bool
+    {
+        return $this->applications()
+            ->where(function ($query) {
+                $query->where('status', 'diterima')
+                    ->orWhereHas('certificate', fn ($c) => $c->where('status', 'active'));
+            })
+            ->exists();
     }
 
     /**

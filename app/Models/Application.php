@@ -6,11 +6,12 @@ use App\Enums\ApplicationStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Application extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -45,6 +46,10 @@ class Application extends Model
 
     protected $casts = [
         'status' => ApplicationStatus::class,
+        'tanggal_mulai' => 'date',
+        'tanggal_selesai' => 'date',
+        'canceled_at' => 'datetime',
+        'is_automatic_placement' => 'boolean',
     ];
 
     // Event Boot
@@ -55,9 +60,11 @@ class Application extends Model
         static::creating(function ($model) {
             if (empty($model->nomor_registrasi)) {
                 $prefix = 'REG-'.now()->format('Ym').'-';
+                $attempts = 0;
                 do {
-                    $regNumber = $prefix.strtoupper(Str::random(5));
-                } while (static::where('nomor_registrasi', $regNumber)->exists());
+                    $regNumber = $prefix.strtoupper(Str::random(8));
+                    $attempts++;
+                } while ($attempts < 10 && static::withTrashed()->where('nomor_registrasi', $regNumber)->exists());
                 $model->nomor_registrasi = $regNumber;
             }
 
@@ -81,6 +88,10 @@ class Application extends Model
         });
 
         static::deleting(function ($application) {
+            if (! $application->isForceDeleting()) {
+                return;
+            }
+
             $application->logs()->delete();
             $application->attendances()->delete();
             $application->timelines()->delete();
@@ -88,6 +99,18 @@ class Application extends Model
                 $application->certificate->delete();
             }
         });
+    }
+
+    /**
+     * Cek apakah lamaran sedang aktif magang atau memiliki sertifikat aktif.
+     */
+    public function hasProtectedRecords(): bool
+    {
+        if ($this->status_value === 'diterima') {
+            return true;
+        }
+
+        return $this->certificate()->where('status', 'active')->exists();
     }
 
     public function user()

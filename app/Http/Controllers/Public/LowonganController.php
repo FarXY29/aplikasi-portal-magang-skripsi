@@ -166,7 +166,9 @@ class LowonganController extends Controller
                 } elseif (stripos($jurusan, 'sma') !== false) {
                     $q->orWhere('required_major', 'like', '%sma%');
                 } elseif (stripos($jurusan, 's1') !== false) {
-                    $q->orWhere('required_major', 'like', '%s1%');
+                    $q->orWhere('required_major', 'like', '%s1%')
+                        ->orWhere('required_major', 'like', '%d3%')
+                        ->orWhere('required_major', 'like', '%d4%');
                 }
             });
         }
@@ -207,12 +209,24 @@ class LowonganController extends Controller
         $lowongans = $query->paginate(9);
         $lowongans->appends($request->query())->fragment('lowongan');
 
-        $cachedData = Cache::remember('landing_page_stats_v3', 3600, function () {
+        $cachedData = Cache::remember('landing_page_stats_v4', 3600, function () {
+            $openBase = InternshipPosition::where('status', 'buka')->where('kuota', '>', 0);
+
             return [
                 'instansis' => Instansi::orderBy('nama_dinas', 'asc')->get(),
-                'majorCategories' => MajorCategory::orderBy('name', 'asc')->get(),
+                'majorCategories' => MajorCategory::withCount([
+                    'internshipPositions as open_positions_count' => fn ($q) => $q
+                        ->where('status', 'buka')
+                        ->where('kuota', '>', 0),
+                ])->orderBy('name', 'asc')->get(),
                 'totalInstansi' => Instansi::count(),
-                'totalLowongan' => InternshipPosition::where('status', 'buka')->count(),
+                'totalLowongan' => (clone $openBase)->count(),
+                'openSmkCount' => (clone $openBase)->where('required_major', 'like', '%smk%')->count(),
+                'openHigherEdCount' => (clone $openBase)->where(function ($q) {
+                    $q->where('required_major', 'like', '%s1%')
+                        ->orWhere('required_major', 'like', '%d3%')
+                        ->orWhere('required_major', 'like', '%d4%');
+                })->count(),
                 'totalAlumni' => Application::where('status', 'selesai')->count(),
                 'totalSertifikat' => Certificate::where('status', 'active')->count(),
                 'globalAnnouncement' => Setting::value('announcement'),
@@ -223,6 +237,8 @@ class LowonganController extends Controller
         $majorCategories = $cachedData['majorCategories'];
         $totalInstansi = $cachedData['totalInstansi'];
         $totalLowongan = $cachedData['totalLowongan'];
+        $openSmkCount = (int) ($cachedData['openSmkCount'] ?? 0);
+        $openHigherEdCount = (int) ($cachedData['openHigherEdCount'] ?? 0);
         $totalAlumni = $cachedData['totalAlumni'];
         $totalSertifikat = $cachedData['totalSertifikat'] ?? 0;
         $globalAnnouncement = $cachedData['globalAnnouncement'];
@@ -273,7 +289,9 @@ class LowonganController extends Controller
                 (int) $totalInstansi,
                 (int) $totalLowongan,
                 (int) $totalAlumni,
-                (int) $totalSertifikat
+                (int) $totalSertifikat,
+                $openSmkCount,
+                $openHigherEdCount
             )
         ));
     }

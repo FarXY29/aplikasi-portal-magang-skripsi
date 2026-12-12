@@ -474,12 +474,11 @@ class RolePesertaTest extends TestCase
             'saran_peserta' => 'Pengalaman magang sangat baik dan bermanfaat.',
             'tanggal_mulai' => now()->subMonths(3)->toDateString(),
             'tanggal_selesai' => now()->toDateString(),
-            'nilai_integritas' => 90,
-            'nilai_keahlian' => 88,
+            'nilai_kerajinan' => 90,
             'nilai_disiplin' => 92,
-            'nilai_kerjasama' => 85,
-            'nilai_inisiatif' => 87,
-            'nilai_kehadiran' => 95,
+            'nilai_adaptasi' => 88,
+            'nilai_kreatifitas' => 87,
+            'nilai_skill_pengetahuan' => 90,
             'nilai_rata_rata' => 89.5,
         ]);
 
@@ -535,7 +534,6 @@ class RolePesertaTest extends TestCase
             'nilai_rata_rata' => 88,
             'nomor_sertifikat' => '001/SERTIF/2026',
             'token_verifikasi' => 'TOKEN-TEST-12345',
-            'sertifikat_diterbitkan' => true,
         ]);
 
         $response = $this->actingAs($peserta)->get(route('peserta.sertifikat', $app->id));

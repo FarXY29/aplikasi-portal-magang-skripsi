@@ -773,7 +773,7 @@ class ApplicationStateTransitionService
                     Cache::forget("admin_instansi_dashboard:{$instansiId}:{$period}");
                 }
             }
-            Cache::forget('landing_page_stats_v3');
+            Cache::forget('landing_page_stats_v4');
         } catch (\Throwable $e) {
             Log::warning('Failed to invalidate caches on application state transition: '.$e->getMessage());
         }

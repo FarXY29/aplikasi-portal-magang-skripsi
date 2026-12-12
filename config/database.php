@@ -18,6 +18,18 @@ return [
 
     'default' => env('DB_CONNECTION', 'mysql'),
 
+    'slow_query_threshold_ms' => (int) env('DB_SLOW_QUERY_MS', 500),
+
+    'scheduled_backup_enabled' => (bool) env('DB_SCHEDULED_BACKUP_ENABLED', false),
+
+    'backup_retention_days' => (int) env('DB_BACKUP_RETENTION_DAYS', 14),
+
+    'prune_enabled' => (bool) env('DB_PRUNE_ENABLED', false),
+
+    'prune_clean_attempts_days' => (int) env('DB_PRUNE_CLEAN_ATTEMPTS_DAYS', 180),
+
+    'prune_read_notifications_days' => (int) env('DB_PRUNE_READ_NOTIFICATIONS_DAYS', 90),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections
@@ -108,6 +120,10 @@ return [
     */
 
     'migrations' => 'migrations',
+
+    'prune_enabled' => env('PRUNE_ENABLED', false),
+    'prune_clean_attempts_days' => env('PRUNE_CLEAN_ATTEMPTS_DAYS', 180),
+    'prune_audit_logs_days' => env('PRUNE_AUDIT_LOGS_DAYS', 365),
 
     /*
     |--------------------------------------------------------------------------

@@ -67,7 +67,6 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'kuota' => 5,
             'status' => 'buka',
             'deskripsi' => 'Pengembangan UI/UX',
-            'persyaratan' => 'HTML, CSS, JS',
         ]);
 
         // Home
@@ -139,7 +138,6 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'kuota' => 2,
             'status' => 'buka',
             'deskripsi' => 'Pengelolaan data pendidikan',
-            'persyaratan' => 'Mahasiswa S1',
         ]);
 
         $peserta = User::factory()->create([
@@ -274,16 +272,14 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'status' => 'selesai',
             'tanggal_mulai' => now()->subMonths(3)->toDateString(),
             'tanggal_selesai' => now()->toDateString(),
-            'nilai_integritas' => 90,
-            'nilai_keahlian' => 88,
+            'nilai_kerajinan' => 90,
             'nilai_disiplin' => 95,
-            'nilai_kerjasama' => 90,
-            'nilai_inisiatif' => 87,
-            'nilai_kehadiran' => 100,
+            'nilai_adaptasi' => 90,
+            'nilai_kreatifitas' => 87,
+            'nilai_skill_pengetahuan' => 96,
             'nilai_rata_rata' => 91.67,
             'nomor_sertifikat' => '001/DISDIK/2026',
             'token_verifikasi' => 'TOKENTEST999999',
-            'sertifikat_diterbitkan' => true,
         ]);
 
         Certificate::create([
@@ -292,7 +288,6 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'token_verifikasi' => $application->token_verifikasi,
             'status' => 'active',
             'signer_name' => 'Kepala Dinas Pendidikan',
-            'signer_position' => 'Kepala Dinas',
             'published_at' => now(),
         ]);
 
@@ -578,7 +573,7 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'date' => now()->toDateString(),
             'status' => 'izin',
             'validation_status' => 'pending',
-            'notes' => 'Izin keperluan ujian susulan',
+            'description' => 'Izin keperluan ujian susulan',
         ]);
 
         $this->actingAs($pl)->post(route('pembimbing_lapangan.attendance.validate', $att->id), [
@@ -783,7 +778,6 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'tanggal_selesai' => now()->toDateString(),
             'nomor_sertifikat' => '001/DLH/2026',
             'token_verifikasi' => 'TOKENGovDLH123',
-            'sertifikat_diterbitkan' => true,
             'cv_path' => '-',
             'surat_pengantar_path' => '-',
         ]);
@@ -794,7 +788,6 @@ class FullSystemRoleAndPageVerificationTest extends TestCase
             'token_verifikasi' => $app->token_verifikasi,
             'status' => 'active',
             'signer_name' => 'Kepala DLH Banjarmasin',
-            'signer_position' => 'Kepala Dinas',
             'published_at' => now(),
         ]);
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AdminKota;
 use App\Http\Controllers\Controller;
 use App\Models\Instansi;
 use App\Models\User;
+use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +14,10 @@ use Illuminate\Validation\Rules\Password;
 
 class InstansiController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $auditLogService
+    ) {}
+
     /**
      * Daftar Instansi/OPD
      */
@@ -78,12 +83,18 @@ class InstansiController extends Controller
                 'password' => Hash::make($request->password_admin),
                 'role' => 'admin_instansi',
                 'instansi_id' => $instansi->id,
-                'email_verified_at' => now(),
             ]);
             $adminUser->syncPrimaryRole();
 
             return $instansi;
         });
+
+        $this->auditLogService->record('instansi.created', $instansi, [
+            'nama_dinas' => $instansi->nama_dinas,
+            'kode_unit_kerja' => $instansi->kode_unit_kerja,
+            'email_admin' => $request->email_admin,
+            'radius_absen' => $instansi->radius_absen,
+        ]);
 
         return redirect()->route('admin.instansi.index')->with('success', 'INSTANSI Baru & Akun Admin berhasil dibuat!');
     }
@@ -125,6 +136,9 @@ class InstansiController extends Controller
                 : ['nullable', Password::defaults(), 'required_with:email_admin'],
         ]);
 
+        $before = $instansi->only(['nama_dinas', 'kode_unit_kerja', 'singkatan', 'email', 'alamat', 'latitude', 'longitude', 'radius_absen']);
+        $before['email_admin'] = $adminUser?->email;
+
         DB::transaction(function () use ($instansi, $adminUser, $request) {
             $data = $request->only(['nama_dinas', 'kode_unit_kerja', 'singkatan', 'email', 'alamat', 'latitude', 'longitude', 'radius_absen']);
 
@@ -156,11 +170,22 @@ class InstansiController extends Controller
                     'password' => Hash::make($request->password_admin),
                     'role' => 'admin_instansi',
                     'instansi_id' => $instansi->id,
-                    'email_verified_at' => now(),
                 ]);
                 $adminUser->syncPrimaryRole();
             }
         });
+
+        $instansi->refresh();
+        $after = $instansi->only(['nama_dinas', 'kode_unit_kerja', 'singkatan', 'email', 'alamat', 'latitude', 'longitude', 'radius_absen']);
+        $after['email_admin'] = $request->email_admin ?: $adminUser?->email;
+        $changes = $this->auditLogService->diff($before, $after);
+
+        $this->auditLogService->record('instansi.updated', $instansi, array_filter([
+            'nama_dinas' => $instansi->nama_dinas,
+            'changes' => $changes,
+            'password_admin_changed' => $request->filled('password_admin') ? true : null,
+            'ttd_kepala_updated' => $request->hasFile('ttd_kepala') ? true : null,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         return redirect()->route('admin.instansi.index')->with('success', 'Data INSTANSI berhasil diperbarui!');
     }
@@ -171,7 +196,18 @@ class InstansiController extends Controller
     public function destroy($id)
     {
         $instansi = Instansi::findOrFail($id);
+        if ($instansi->hasProtectedRecords()) {
+            return back()->with('error', 'Instansi tidak dapat dihapus karena masih memiliki peserta magang aktif atau sertifikat yang telah diterbitkan.');
+        }
+
+        $snapshot = [
+            'nama_dinas' => $instansi->nama_dinas,
+            'kode_unit_kerja' => $instansi->kode_unit_kerja,
+        ];
+        $deletedInstansi = $instansi;
         $instansi->delete();
+
+        $this->auditLogService->recordDeleted('instansi.deleted', $deletedInstansi, $snapshot);
 
         return back()->with('success', 'Data INSTANSI dan Akun Admin terkait telah dihapus.');
     }

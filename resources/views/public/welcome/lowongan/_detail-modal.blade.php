@@ -53,15 +53,16 @@
                         <!-- Copy / Web Share API Button -->
                         <button @click="shareJob()"
                                 type="button"
+                                aria-label="Bagikan atau salin tautan lowongan"
                                 class="min-h-[44px] px-3.5 flex items-center gap-1.5 text-xs font-bold rounded-xl transition duration-200 border shadow-2xs"
                                 :class="copied ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' : 'bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-gray-700 border-slate-200 dark:border-gray-700'"
                                 title="Bagikan atau salin tautan lowongan">
-                            <i :class="copied ? 'fas fa-check text-emerald-500' : 'fas fa-share-nodes text-teal-600 dark:text-teal-400'"></i>
+                            <i :class="copied ? 'fas fa-check text-emerald-500' : 'fas fa-share-nodes text-teal-600 dark:text-teal-400'" aria-hidden="true"></i>
                             <span x-text="copied ? 'Tersalin!' : 'Bagikan'" class="hidden sm:inline">Bagikan</span>
                         </button>
 
-                        <button @click="closeJobModal()" type="button" class="w-11 h-11 flex items-center justify-center text-slate-600 dark:text-gray-500 hover:text-slate-700 dark:hover:text-gray-200 bg-white dark:bg-gray-800 hover:bg-slate-100 dark:hover:bg-gray-700 border border-slate-200 dark:border-gray-700 rounded-xl transition duration-200 shadow-xs" title="Tutup">
-                            <i class="fas fa-times text-sm"></i>
+                        <button @click="closeJobModal()" type="button" aria-label="Tutup detail lowongan" class="w-11 h-11 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-gray-800 hover:bg-slate-100 dark:hover:bg-gray-700 border border-slate-200 dark:border-gray-700 rounded-xl transition duration-200 shadow-xs" title="Tutup">
+                            <i class="fas fa-times text-sm" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>

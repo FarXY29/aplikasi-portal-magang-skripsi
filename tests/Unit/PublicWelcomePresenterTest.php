@@ -113,9 +113,9 @@ class PublicWelcomePresenterTest extends TestCase
             'kuota' => 2,
             'required_major' => 'SMK RPL / S1 Informatika',
             'deskripsi' => '<p>Membangun aplikasi <strong>internal</strong></p><script>alert(1)</script>',
-            'persyaratan' => '<ul><li>Laptop pribadi</li></ul><script>evil()</script>',
             'batas_daftar' => now()->addDays(3)->format('Y-m-d'),
         ]);
+        $position->persyaratan = '<ul><li>Laptop pribadi</li></ul><script>evil()</script>';
         $position->id = 42;
         $position->setRelation('instansi', $instansi);
         $position->setRelation('requiredMajorCategory', $category);
@@ -178,5 +178,44 @@ class PublicWelcomePresenterTest extends TestCase
         $this->assertStringContainsString('<br />', (string) $detail['persyaratan_html']);
         $this->assertSame('08:00 s/d 16:30 WITA', $detail['instansi']['jam_kerja']);
         $this->assertTrue($detail['instansi']['has_coordinates']);
+    }
+
+    public function test_build_quick_filter_pills_uses_live_counts_and_skips_empty_categories(): void
+    {
+        $catEmpty = new MajorCategory(['name' => 'Hukum', 'code' => 'HKM']);
+        $catEmpty->id = 1;
+        $catEmpty->open_positions_count = 0;
+
+        $catSmall = new MajorCategory(['name' => 'Ekonomi & Bisnis', 'code' => 'EKBIS']);
+        $catSmall->id = 2;
+        $catSmall->open_positions_count = 3;
+
+        $catLarge = new MajorCategory(['name' => 'Teknologi Informasi', 'code' => 'TIK']);
+        $catLarge->id = 3;
+        $catLarge->open_positions_count = 8;
+
+        $pills = $this->presenter->buildQuickFilterPills(
+            new Collection([$catEmpty, $catSmall, $catLarge]),
+            11,
+            2,
+            0
+        );
+
+        $this->assertCount(4, $pills);
+        $this->assertSame('reset', $pills[0]['type']);
+        $this->assertSame('Semua Posisi', $pills[0]['label']);
+        $this->assertSame(11, $pills[0]['count']);
+
+        $this->assertSame('category', $pills[1]['type']);
+        $this->assertSame('3', $pills[1]['value']);
+        $this->assertSame(8, $pills[1]['count']);
+
+        $this->assertSame('category', $pills[2]['type']);
+        $this->assertSame('2', $pills[2]['value']);
+        $this->assertSame(3, $pills[2]['count']);
+
+        $this->assertSame('jurusan', $pills[3]['type']);
+        $this->assertSame('SMK', $pills[3]['value']);
+        $this->assertSame(2, $pills[3]['count']);
     }
 }

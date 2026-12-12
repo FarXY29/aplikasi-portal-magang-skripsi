@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AttendanceAttempt extends Model
 {
+    use MassPrunable;
     protected $fillable = [
         'user_id',
         'application_id',
@@ -64,5 +67,26 @@ class AttendanceAttempt extends Model
     public function fraudEvents()
     {
         return $this->hasMany(AttendanceFraudEvent::class);
+    }
+
+    /**
+     * Hanya prune attempt bersih (tanpa indikasi fraud) yang melewati retensi.
+     * Attempt yang ditandai suspicious/flagged atau memiliki fraud events dipertahankan permanen.
+     */
+    public function prunable(): Builder
+    {
+        $days = max(30, (int) config('database.prune_clean_attempts_days', 180));
+
+        return static::query()
+            ->where('created_at', '<=', now()->subDays($days))
+            ->where(function (Builder $query) {
+                $query->whereNull('fraud_status')
+                    ->orWhere('fraud_status', 'clean');
+            })
+            ->where(function (Builder $query) {
+                $query->whereNull('risk_score')
+                    ->orWhere('risk_score', 0);
+            })
+            ->whereDoesntHave('fraudEvents');
     }
 }

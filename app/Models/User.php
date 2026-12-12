@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     public const PORTAL_ROLES = [
         'admin_kota',
@@ -173,13 +174,36 @@ class User extends Authenticatable implements MustVerifyEmail
         });
 
         static::deleting(function ($user) {
-            Application::where('pembimbing_lapangan_id', $user->id)->update(['pembimbing_lapangan_id' => null]);
-            User::where('pembimbing_sekolah_id', $user->id)->update(['pembimbing_sekolah_id' => null]);
+            if (! $user->isForceDeleting()) {
+                return;
+            }
 
-            $user->applications()->get()->each(function ($application) {
-                $application->delete();
+            Application::withTrashed()->where('pembimbing_lapangan_id', $user->id)->update(['pembimbing_lapangan_id' => null]);
+            User::withTrashed()->where('pembimbing_sekolah_id', $user->id)->update(['pembimbing_sekolah_id' => null]);
+
+            $user->applications()->withTrashed()->get()->each(function ($application) {
+                $application->forceDelete();
             });
         });
+    }
+
+    /**
+     * Cek apakah akun pengguna terkait dengan magang aktif atau sertifikat aktif.
+     */
+    public function hasProtectedRecords(): bool
+    {
+        $hasActiveOrCertifiedApp = $this->applications()
+            ->where(function ($query) {
+                $query->where('status', 'diterima')
+                    ->orWhereHas('certificate', fn ($c) => $c->where('status', 'active'));
+            })
+            ->exists();
+
+        if ($hasActiveOrCertifiedApp) {
+            return true;
+        }
+
+        return $this->bimbingan()->where('status', 'diterima')->exists();
     }
 
     /**

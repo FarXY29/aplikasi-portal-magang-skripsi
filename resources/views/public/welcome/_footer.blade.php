@@ -20,7 +20,7 @@
                         <x-ui.application-logo class="w-10 h-10 fill-current text-teal-400" />
                     </div>
                     <div>
-                        <h4 class="font-extrabold text-lg leading-tight tracking-tight">SiMagang Kota Banjarmasin</h4>
+                        <p class="font-display font-extrabold text-lg leading-tight tracking-tight">SiMagang Kota Banjarmasin</p>
                         <span class="text-[10px] text-teal-400 font-extrabold uppercase tracking-widest mt-1 block">Pemerintah Kota Banjarmasin</span>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
 
             <!-- Kolom 2 (Navigasi Cepat) -->
             <div class="md:col-span-3 flex flex-col items-start gap-4">
-                <h5 class="text-xs font-black uppercase tracking-widest text-teal-400">Navigasi</h5>
+                <h2 class="text-xs font-black uppercase tracking-widest text-teal-400">Navigasi</h2>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300 font-medium">
                     @foreach($footerNavLinks as $link)
                         <li><a href="{{ $link['href'] }}" @if($link['same_page_anchor']) data-turbo="false" @endif class="hover:text-white transition duration-300">{{ $link['label'] }}</a></li>
@@ -41,7 +41,7 @@
 
             <!-- Kolom 3 (Hubungi Kami) -->
             <div class="md:col-span-4 flex flex-col items-start gap-4">
-                <h5 class="text-xs font-black uppercase tracking-widest text-teal-400">Hubungi Kami</h5>
+                <h2 class="text-xs font-black uppercase tracking-widest text-teal-400">Hubungi Kami</h2>
                 <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
                     <li class="flex items-start gap-3 leading-relaxed">
                         <i class="fas fa-map-marker-alt text-teal-500 mt-1 shrink-0"></i>

@@ -57,12 +57,8 @@
         ],
     ];
 @endphp
-<nav x-data="{ mobileMenuOpen: false, scrolled: {{ $solid ? 'true' : 'false' }} }"
-     x-init="scrolled = {{ $solid ? 'true' : '((window.scrollY || window.pageYOffset) > 20)' }}"
-     @unless($solid)
-     @scroll.window="scrolled = ((window.scrollY || window.pageYOffset) > 20)"
-     @endunless
-     @keydown.escape.window="mobileMenuOpen = false"
+<nav x-data="welcomeNavbar({{ $solid ? 'true' : 'false' }})"
+     @keydown.escape.window="closeMobileMenu()"
      aria-label="Navigasi Utama"
      @if($solid)
      class="fixed w-full top-0 z-50 transition-all duration-300 ease-in-out bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl shadow-xs border-b border-slate-200/80 dark:border-gray-800 py-3"
@@ -90,6 +86,7 @@
                 @foreach($navItems as $item)
                     <a href="{{ $item['href'] }}"
                        @if($item['same_page_anchor']) data-turbo="false" @endif
+                       @if($item['active']) aria-current="page" @endif
                        class="text-sm font-bold tracking-wide transition-colors"
                        :class="scrolled ? '{{ $item['active'] ? 'text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400' }}' : '{{ $item['active'] ? 'text-teal-200' : 'text-white/90 hover:text-white' }}'">
                         {{ $item['desktop_label'] }}
@@ -121,7 +118,7 @@
             <!-- Mobile Drawer Button -->
             <div class="lg:hidden flex items-center gap-2">
                 <x-ui.theme-toggle class="p-2 text-slate-600 hover:text-teal-700 dark:text-gray-400 dark:hover:text-white rounded-xl bg-slate-100/80 dark:bg-white/10 border border-slate-200/60 dark:border-transparent" />
-                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                <button @click="toggleMobileMenu()"
                         type="button"
                         :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
                         aria-controls="mobile-navigation-drawer"
@@ -151,7 +148,7 @@
              x-transition:leave="transition-opacity ease-in duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             @click="mobileMenuOpen = false"
+             @click="closeMobileMenu()"
              class="fixed inset-0 bg-slate-950/70 backdrop-blur-md transition-opacity"></div>
 
         <!-- Slide-Down / Slide-Over Sheet -->
@@ -175,7 +172,7 @@
                         <span class="text-[9px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-widest block">Kota Banjarmasin</span>
                     </div>
                 </div>
-                <button @click="mobileMenuOpen = false" type="button" aria-label="Tutup Menu" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700" title="Tutup Menu">
+                <button @click="closeMobileMenu()" type="button" aria-label="Tutup Menu" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700" title="Tutup Menu">
                     <i class="fas fa-times text-base"></i>
                 </button>
             </div>
@@ -186,7 +183,8 @@
                     <a href="{{ $item['href'] }}"
                        @if($item['id']) id="{{ $item['id'] }}" @endif
                        @if($item['same_page_anchor']) data-turbo="false" @endif
-                       @click="mobileMenuOpen = false"
+                       @if($item['active']) aria-current="page" @endif
+                       @click="closeMobileMenu()"
                        class="flex items-center justify-between px-4 py-3.5 text-sm font-extrabold rounded-2xl transition active:scale-[0.99] {{ $item['active'] ? 'border-teal-500 text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/50 border shadow-2xs' : 'text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700/60 hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400' }}">
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 rounded-xl {{ $item['active'] ? 'bg-teal-700 text-white' : $item['icon_class'] }} flex items-center justify-center">

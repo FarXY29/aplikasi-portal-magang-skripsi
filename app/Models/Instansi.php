@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Instansi extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'nama_dinas',
@@ -79,9 +80,32 @@ class Instansi extends Model
         parent::boot();
 
         static::deleting(function ($instansi) {
-            $instansi->users()->get()->each->delete();
-            $instansi->positions()->get()->each->delete();
+            if (! $instansi->isForceDeleting()) {
+                return;
+            }
+
+            $instansi->users()->withTrashed()->get()->each->forceDelete();
+            $instansi->positions()->withTrashed()->get()->each->forceDelete();
         });
+    }
+
+    /**
+     * Cek apakah instansi memiliki peserta magang aktif atau sertifikat aktif yang tidak boleh dihapus.
+     */
+    public function hasProtectedRecords(): bool
+    {
+        $positionIds = $this->positions()->withTrashed()->pluck('id');
+        if ($positionIds->isEmpty()) {
+            return false;
+        }
+
+        return Application::query()
+            ->whereIn('internship_position_id', $positionIds)
+            ->where(function ($query) {
+                $query->where('status', 'diterima')
+                    ->orWhereHas('certificate', fn ($c) => $c->where('status', 'active'));
+            })
+            ->exists();
     }
 
     // Relasi: Satu INSTANSI punya banyak Posisi Magang

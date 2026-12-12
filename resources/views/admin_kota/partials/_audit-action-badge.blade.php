@@ -1,12 +1,10 @@
 @php
-    $actionClass = match(true) {
-        Str::contains($action, 'create') => 'bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800',
-        Str::contains($action, 'update') => 'bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800',
-        Str::contains($action, 'delete') => 'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800',
-        default => 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700',
-    };
+    $meta = \App\Support\AuditEventCatalog::resolve((string) $action);
+    $compact = $compact ?? false;
 @endphp
 
-<span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $actionClass }}">
-    {{ strtoupper($action) }}
+<span class="inline-flex items-center gap-1.5 {{ $compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]' }} rounded-lg font-bold border {{ $meta['badge_class'] }} whitespace-nowrap"
+      title="{{ $meta['action'] }}">
+    <i class="{{ $meta['icon'] }} text-[10px] opacity-85" aria-hidden="true"></i>
+    <span>{{ $meta['label'] }}</span>
 </span>

@@ -132,7 +132,7 @@ class ReportService
             ? $query->paginate(20)->withQueryString()
             : $query->get();
 
-        $posQuery = InternshipPosition::query();
+        $posQuery = InternshipPosition::with('instansi');
         if ($instansiId !== null) {
             $posQuery->where('instansi_id', $instansiId);
         } elseif ($request->filled('instansi_id')) {

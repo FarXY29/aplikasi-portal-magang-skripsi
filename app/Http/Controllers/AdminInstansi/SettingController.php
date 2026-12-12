@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\AdminInstansi;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogService;
+use App\Support\AuditEventCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -10,6 +12,10 @@ use Illuminate\Support\Str;
 
 class SettingController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $auditLogService
+    ) {}
+
     public function editPejabat()
     {
         $instansi = Auth::user()->instansi;
@@ -55,7 +61,18 @@ class SettingController extends Controller
             $dataToUpdate['ttd_kepala'] = $path;
         }
 
+        $before = $instansi->only(['nama_pejabat', 'nip_pejabat', 'jabatan_pejabat', 'email', 'singkatan']);
         $instansi->update($dataToUpdate);
+        $changes = $this->auditLogService->diff(
+            $before,
+            $instansi->only(['nama_pejabat', 'nip_pejabat', 'jabatan_pejabat', 'email', 'singkatan'])
+        );
+
+        $this->auditLogService->record('instansi.pejabat_updated', $instansi, array_filter([
+            'nama_dinas' => $instansi->nama_dinas,
+            'changes' => $changes,
+            'ttd_kepala_updated' => $request->hasFile('ttd_kepala') ? true : null,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         return back()->with('success', 'Data pejabat penandatangan berhasil diperbarui!');
     }
@@ -102,7 +119,17 @@ class SettingController extends Controller
             $data['radius_absen'] = $request->radius_absen;
         }
 
+        $before = $instansi->only(['jam_mulai_masuk', 'jam_mulai_pulang', 'latitude', 'longitude', 'radius_absen', 'qr_absensi_enabled']);
         $instansi->update($data);
+        $changes = $this->auditLogService->diff(
+            $before,
+            $instansi->only(['jam_mulai_masuk', 'jam_mulai_pulang', 'latitude', 'longitude', 'radius_absen', 'qr_absensi_enabled'])
+        );
+
+        $this->auditLogService->record('instansi.settings_updated', $instansi, array_filter([
+            'nama_dinas' => $instansi->nama_dinas,
+            'changes' => $changes,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         return back()->with('success', 'Pengaturan instansi berhasil diperbarui.');
     }
@@ -116,6 +143,16 @@ class SettingController extends Controller
 
         $instansi->kiosk_token = Str::random(32);
         $instansi->save();
+
+        $this->auditLogService->record(
+            action: 'instansi.kiosk_token_regenerated',
+            auditable: $instansi,
+            metadata: [
+                'nama_dinas' => $instansi->nama_dinas,
+                'rotated' => true,
+            ],
+            severity: AuditEventCatalog::SEVERITY_WARNING,
+        );
 
         return back()->with('success', 'Link Kiosk Presensi kantor berhasil diperbarui dengan token baru.');
     }

@@ -145,13 +145,16 @@ class MajorController extends Controller
 
         $validated['is_active'] = $request->boolean('is_active');
 
+        $before = $major->only(['major_category_id', 'name', 'degree_level', 'is_active']);
         $major->update($validated);
+        $changes = $this->auditLogService->diff($before, $major->only(['major_category_id', 'name', 'degree_level', 'is_active']));
 
-        $this->auditLogService->record('major.updated', $major, [
+        $this->auditLogService->record('major.updated', $major, array_filter([
             'name' => $major->name,
             'degree_level' => $major->degree_level,
             'is_active' => $major->is_active,
-        ]);
+            'changes' => $changes,
+        ], fn (mixed $v): bool => $v !== null && $v !== []));
 
         return redirect()->route('admin.master.majors.index')
             ->with('success', 'Program studi '.$major->name.' ('.$major->degree_level.') berhasil diperbarui.');
@@ -187,9 +190,10 @@ class MajorController extends Controller
         }
 
         $majorName = $major->name.' ('.$major->degree_level.')';
+        $deletedMajor = $major;
         $major->delete();
 
-        $this->auditLogService->record('major.deleted', null, [
+        $this->auditLogService->recordDeleted('major.deleted', $deletedMajor, [
             'deleted_name' => $majorName,
         ]);
 

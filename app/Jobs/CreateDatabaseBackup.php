@@ -2,8 +2,9 @@
 
 namespace App\Jobs;
 
-use App\Models\AuditLog;
 use App\Models\DatabaseBackup;
+use App\Services\AuditLogService;
+use App\Support\AuditEventCatalog;
 use Ifsnop\Mysqldump\Mysqldump;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,12 +37,18 @@ class CreateDatabaseBackup implements ShouldQueue
                 throw new RuntimeException('Backup database hanya tersedia untuk koneksi MySQL.');
             }
 
+            $useGzip = function_exists('gzopen');
+            $filename = $this->backup->filename;
+            if ($useGzip && ! str_ends_with($filename, '.gz')) {
+                $filename .= '.gz';
+            }
+
             $directory = 'backups/'.now()->format('Y/m');
-            $path = $directory.'/'.$this->backup->filename;
+            $path = $directory.'/'.$filename;
             Storage::disk('private')->makeDirectory($directory);
 
             $dsn = sprintf(
-                'mysql:host=%s;port=%s;dbname=%s',
+                'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
                 $settings['host'],
                 $settings['port'] ?? 3306,
                 $settings['database'],
@@ -55,13 +62,14 @@ class CreateDatabaseBackup implements ShouldQueue
                 'lock-tables' => false,
                 'add-drop-trigger' => true,
                 'disable-foreign-keys-check' => true,
-                'compress' => Mysqldump::NONE,
+                'compress' => $useGzip ? Mysqldump::GZIP : Mysqldump::NONE,
             ];
 
             $pdoSettings = [
                 \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
             ];
 
+            $fullPath = Storage::disk('private')->path($path);
             $dump = new Mysqldump(
                 $dsn,
                 $settings['username'],
@@ -69,27 +77,52 @@ class CreateDatabaseBackup implements ShouldQueue
                 $dumpSettings,
                 $pdoSettings
             );
-            $dump->start(Storage::disk('private')->path($path));
+            $dump->start($fullPath);
+
+            $sizeBytes = is_file($fullPath) ? (int) filesize($fullPath) : null;
+            $checksum = is_file($fullPath) ? hash_file('sha256', $fullPath) : null;
+            $expiresAt = $this->backup->type === 'scheduled'
+                ? now()->addDays(max(1, (int) config('database.backup_retention_days', 14)))
+                : now()->addMinutes(30);
 
             $this->backup->update([
+                'filename' => $filename,
                 'stored_path' => $path,
+                'file_size_bytes' => $sizeBytes,
+                'checksum_sha256' => $checksum,
                 'status' => 'completed',
                 'completed_at' => now(),
-                'expires_at' => now()->addMinutes(30),
+                'expires_at' => $expiresAt,
             ]);
 
-            AuditLog::create([
-                'user_id' => $this->backup->requested_by,
-                'action' => 'database_backup.completed',
-                'auditable_type' => DatabaseBackup::class,
-                'auditable_id' => $this->backup->id,
-                'metadata' => ['filename' => $this->backup->filename],
-            ]);
+            app(AuditLogService::class)->record(
+                action: 'database_backup.completed',
+                auditable: $this->backup,
+                metadata: [
+                    'filename' => $filename,
+                    'type' => $this->backup->type ?? 'manual',
+                    'file_size_bytes' => $sizeBytes,
+                    'checksum_sha256' => $checksum,
+                ],
+                userId: $this->backup->requested_by ? (int) $this->backup->requested_by : null,
+            );
         } catch (\Throwable $exception) {
             $this->backup->update([
                 'status' => 'failed',
                 'error_message' => $exception->getMessage() ?: 'Backup gagal dibuat. Periksa log sistem untuk detail.',
             ]);
+
+            app(AuditLogService::class)->record(
+                action: 'database_backup.failed',
+                auditable: $this->backup,
+                metadata: [
+                    'filename' => $this->backup->filename,
+                    'type' => $this->backup->type ?? 'manual',
+                    'error' => $exception->getMessage() ?: 'Backup gagal dibuat.',
+                ],
+                userId: $this->backup->requested_by ? (int) $this->backup->requested_by : null,
+                severity: AuditEventCatalog::SEVERITY_CRITICAL,
+            );
 
             Log::error('Database backup failed.', [
                 'backup_id' => $this->backup->id,
